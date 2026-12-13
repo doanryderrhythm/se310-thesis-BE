@@ -4,6 +4,7 @@ using AuthApi.Features.Promotions;
 using AuthApi.Features.Returns;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Text.RegularExpressions;
 
 namespace AuthApi.Features.Products;
 
@@ -25,6 +26,18 @@ internal sealed record ProductDetailResponse(
     PublicImage[] Images, ProductDetailVariantResponse[] Variants,
     int TotalAvailableQuantity, SizeChartResponse? SizeChart,
     string? Slug = null, PublicRef? MaterialGroup = null, PublicRef[]? Occasions = null, string? CareInstructions = null);
+
+internal sealed record ChatRequest(string Message, string? ProductId = null);
+
+internal sealed record ChatProduct(
+    long ProductId, string? Slug, string Name, double? PriceMin, double? PriceMax,
+    string? ImageUrl, string[] Sizes, bool InStock, ChatSizeRecommendation? SizeRecommendation = null);
+
+internal sealed record ChatSizeRecommendation(
+    string? SuggestedSize, string MatchType, bool InStock, SizeSuggestionCandidate[] Candidates);
+
+internal sealed record ChatResponse(
+    string Reply, ChatProduct[] Products, ChatSizeRecommendation? SizeRecommendation);
 
 internal static class ProductEndpoints
 {
@@ -156,6 +169,124 @@ internal static class ProductEndpoints
             return Results.Ok(new SizeChartResponse(found.Chart.SizeChartId, found.Chart.Name, found.Chart.Description,
                 found.Items.Select(i => new SizeChartItemResponse(i.SizeLabel, i.ChestCm, i.WaistCm, i.HipCm, i.LengthCm,
                     i.Notes, i.HeightMinCm, i.HeightMaxCm, i.WeightMinKg, i.WeightMaxKg)).ToArray()));
+        });
+
+        app.MapPost("/api/chat", async (ChatRequest request) =>
+        {
+            var message = (request.Message ?? "").Trim();
+            if (message.Length == 0)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["message"] = ["Nhập nội dung tin nhắn."] });
+            if (message.Length > 500)
+                return Results.ValidationProblem(new Dictionary<string, string[]> { ["message"] = ["Tin nhắn tối đa 500 ký tự."] });
+
+            static double? ParseMeasurement(string text, params string[] patterns)
+            {
+                foreach (var pattern in patterns)
+                {
+                    var match = Regex.Match(text, pattern, RegexOptions.IgnoreCase);
+                    if (match.Success && double.TryParse(match.Groups["value"].Value,
+                        System.Globalization.CultureInfo.InvariantCulture, out var value))
+                        return value;
+                }
+                return null;
+            }
+
+            var folded = Text.Fold(message).ToLowerInvariant();
+            var asksForSize = folded.Contains("size") || folded.Contains("kich thuoc")
+                || folded.Contains("nen mac") || folded.Contains("recommend")
+                || folded.Contains("fit me") || folded.Contains("what size");
+            var heightCm = ParseMeasurement(folded,
+                @"(?<value>\d{2,3})\s*(cm|centimet)",
+                @"cao\s*(?<value>\d{2,3})");
+            var weightKg = ParseMeasurement(folded,
+                @"(?<value>\d{2,3})\s*(kg|kilo|kilogram)",
+                @"(?:nang|can nang)\s*(?<value>\d{2,3})");
+
+            ProductDocument? selectedProduct = null;
+            if (!string.IsNullOrWhiteSpace(request.ProductId))
+            {
+                selectedProduct = long.TryParse(request.ProductId, out var productId)
+                    ? await catalog.FindProductAsync(productId)
+                    : await db.GetCollection<ProductDocument>("products")
+                        .Find(p => p.Slug == request.ProductId && p.Status == "active").FirstOrDefaultAsync();
+            }
+
+            ChatSizeRecommendation? recommendation = null;
+            if (selectedProduct is not null && (heightCm is not null || weightKg is not null))
+            {
+                var suggested = await listing.SuggestSizeAsync(selectedProduct, heightCm, weightKg);
+                recommendation = new ChatSizeRecommendation(
+                    suggested.SuggestedSize, suggested.MatchType, suggested.InStock, suggested.Candidates);
+            }
+
+            var keyword = new[]
+            {
+                ("ao so mi", "Áo sơ mi"), ("so mi", "Sơ mi"), ("ao thun", "Áo thun"),
+                ("ao khoac", "Áo khoác"), ("hoodie", "Áo hoodie"), ("jacket", "Áo khoác"),
+                ("quan", "Quần"), ("vay", "Váy"), ("dam", "Đầm"), ("denim", "Denim"),
+                ("phu kien", "Phụ kiện")
+            }.FirstOrDefault(pair => folded.Contains(pair.Item1)).Item2;
+
+            var searchText = string.IsNullOrWhiteSpace(keyword) ? null : keyword;
+            if (searchText is null)
+            {
+                foreach (var candidate in new[] { "ao", "quan", "vay", "dam", "denim", "phu kien" })
+                    if (folded.Contains(candidate)) { searchText = candidate; break; }
+            }
+
+            var page = await listing.ListAsync(new ProductListQuery(
+                searchText, null, [], [], [], null, null, false, "newest", 1, 6));
+            var chatProductList = new List<ChatProduct>();
+            foreach (var item in page.Items.Take(5))
+            {
+                ChatSizeRecommendation? productRecommendation = null;
+                if (string.IsNullOrWhiteSpace(request.ProductId) && asksForSize
+                    && (heightCm is not null || weightKg is not null))
+                {
+                    var product = await catalog.FindProductAsync(item.ProductId);
+                    if (product is not null)
+                    {
+                        var suggested = await listing.SuggestSizeAsync(product, heightCm, weightKg);
+                        productRecommendation = new ChatSizeRecommendation(
+                            suggested.SuggestedSize, suggested.MatchType, suggested.InStock, suggested.Candidates);
+                    }
+                }
+
+                chatProductList.Add(new ChatProduct(
+                    item.ProductId, item.Slug, item.Name, item.PriceMin, item.PriceMax,
+                    item.Image?.ImageUrl, item.Sizes, item.InStock, productRecommendation));
+            }
+            var chatProducts = chatProductList.ToArray();
+
+            string reply;
+            if (recommendation is not null)
+            {
+                reply = recommendation.SuggestedSize is null
+                    ? $"Mình chưa có dữ liệu size phù hợp cho sản phẩm này. Chiều cao/cân nặng của bạn: {heightCm ?? '—'} cm / {weightKg ?? '—'} kg."
+                    : $"Với {heightCm ?? '—'} cm và {weightKg ?? '—'} kg, size gợi ý là {recommendation.SuggestedSize}" +
+                      (recommendation.MatchType == "exact" ? " (phù hợp số đo)." : " (gần nhất với số đo).") +
+                      (recommendation.InStock ? " Size này đang còn hàng." : " Size này hiện hết hàng.");
+            }
+            else if (selectedProduct is not null)
+            {
+                reply = "Bạn cho mình biết chiều cao (cm) và cân nặng (kg), ví dụ: cao 165 cm, nặng 55 kg.";
+            }
+            else if (asksForSize && (heightCm is not null || weightKg is not null) && chatProducts.Length > 0)
+            {
+                reply = $"Dựa trên số đo của bạn ({heightCm ?? '—'} cm / {weightKg ?? '—'} kg), mình đã thêm gợi ý size cho từng sản phẩm bên dưới.";
+            }
+            else if (chatProducts.Length > 0)
+            {
+                reply = searchText is null
+                    ? "Mình đã tìm một số sản phẩm phù hợp để bạn tham khảo:"
+                    : $"Mình tìm thấy một số {searchText} phù hợp:";
+            }
+            else
+            {
+                reply = "Hiện mình chưa tìm thấy sản phẩm phù hợp. Bạn mô tả loại sản phẩm, ví dụ: áo sơ mi, váy, quần denim.";
+            }
+
+            return Results.Ok(new ChatResponse(reply, chatProducts, recommendation));
         });
 
         // ---- Store policies ----------------------------------------------------------------------------
