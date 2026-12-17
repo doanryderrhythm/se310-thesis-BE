@@ -51,8 +51,12 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
     public async Task<(AdminCategoryResponse? Category, IResult? Error)> CreateCategoryAsync(CategoryRequest r)
     {
         var errors = new Dictionary<string, string[]>();
-        var name = r.Name?.Trim();
+        var name = r.Name is null ? null : DictionaryNames.Tidy(r.Name);
         if (name is null || name.Length is < 2 or > 150) errors["name"] = ["Name must be between 2 and 150 characters."];
+        var group = r.Group ?? CategoryGroups.Clothing;
+        if (!CategoryGroups.IsValid(group)) errors["group"] = ["Group must be 'clothing' or 'accessory'."];
+        var gender = r.Gender ?? CategoryGenders.Unisex;
+        if (!CategoryGenders.IsValid(gender)) errors["gender"] = ["Gender must be 'male', 'female' or 'unisex'."];
         var slug = string.IsNullOrWhiteSpace(r.Slug) ? (name is null ? "" : Slugs.From(name)) : r.Slug.Trim();
         if (!Slugs.IsValid(slug)) errors["slug"] = ["Slug must be lowercase letters, digits and hyphens (at most 180 characters)."];
         if (r.Description is { Length: > 1000 }) errors["description"] = ["Description must be at most 1000 characters."];
@@ -60,6 +64,7 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         var status = r.Status ?? "active";
         if (status is not ("active" or "hidden")) errors["status"] = ["Status must be 'active' or 'hidden'."];
         if (errors.Count > 0) return (null, Results.ValidationProblem(errors));
+        if (await CategoryNameTakenAsync(name!, null)) return (null, Invalid("name", "A category with this name already exists."));
         if (await categories.Find(c => c.Slug == slug).AnyAsync()) return (null, Invalid("slug", "Slug already exists."));
 
         var highest = (await categories.Find(Builders<CategoryDocument>.Filter.Empty).ToListAsync())
@@ -67,7 +72,7 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         var now = DateTime.UtcNow;
         var category = new CategoryDocument
         {
-            CategoryId = await counters.NextAsync("categories"), Name = name!, Slug = slug,
+            CategoryId = await counters.NextAsync("categories"), Name = name!, Slug = slug, Group = group, Gender = gender,
             Description = string.IsNullOrWhiteSpace(r.Description) ? null : r.Description.Trim(),
             DisplayOrder = r.DisplayOrder ?? highest + 1, Status = status, CreatedAt = now, UpdatedAt = now
         };
@@ -92,9 +97,20 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         var u = Builders<CategoryDocument>.Update.Set(c => c.UpdatedAt, DateTime.UtcNow);
         if (r.Name is not null)
         {
-            var name = r.Name.Trim();
+            var name = DictionaryNames.Tidy(r.Name);
             if (name.Length is < 2 or > 150) errors["name"] = ["Name must be between 2 and 150 characters."];
+            else if (await CategoryNameTakenAsync(name, id)) errors["name"] = ["A category with this name already exists."];
             else u = u.Set(c => c.Name, name);
+        }
+        if (r.Group is not null)
+        {
+            if (!CategoryGroups.IsValid(r.Group)) errors["group"] = ["Group must be 'clothing' or 'accessory'."];
+            else u = u.Set(c => c.Group, r.Group);
+        }
+        if (r.Gender is not null)
+        {
+            if (!CategoryGenders.IsValid(r.Gender)) errors["gender"] = ["Gender must be 'male', 'female' or 'unisex'."];
+            else u = u.Set(c => c.Gender, r.Gender);
         }
         if (r.Slug is not null)
         {
@@ -149,9 +165,17 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         return rows.ToDictionary(r => r["_id"].ToInt64(), r => r["n"].ToInt64());
     }
 
+    private async Task<bool> CategoryNameTakenAsync(string name, long? exceptId)
+    {
+        var key = DictionaryNames.Key(name);
+        var all = await categories.Find(Builders<CategoryDocument>.Filter.Empty).ToListAsync();
+        return all.Any(c => c.CategoryId != (exceptId ?? 0) && DictionaryNames.Key(c.Name) == key);
+    }
+
     private static AdminCategoryResponse ToResponse(CategoryDocument c, long productCount) =>
         new(c.CategoryId, c.Name, c.Slug, c.Description, c.DisplayOrder ?? 0, c.Status ?? "active",
-            productCount, c.CreatedAt, c.UpdatedAt);
+            productCount, c.CreatedAt, c.UpdatedAt, c.Group ?? CategoryGroups.Clothing,
+            c.Gender ?? CategoryGenders.Unisex);
 
     // ---- Sizes ----------------------------------------------------------------------------
 
@@ -161,25 +185,28 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         var counts = await VariantCountsAsync("$size_id");
         return list.OrderBy(s => s.DisplayOrder ?? (int)s.SizeId).ThenBy(s => s.SizeId)
             .Select(s => new AdminSizeResponse(s.SizeId, s.Name, s.Status ?? "active", counts.GetValueOrDefault(s.SizeId),
-                s.DisplayOrder ?? (int)s.SizeId)).ToArray();
+                s.DisplayOrder ?? (int)s.SizeId, s.SizeGroup ?? SizeGroups.Clothing)).ToArray();
     }
 
     public async Task<(AdminSizeResponse? Size, IResult? Error)> CreateSizeAsync(SizeRequest r)
     {
-        var name = r.Name?.Trim();
+        var name = r.Name is null ? null : TidySizeName(r.Name);
         var status = r.Status ?? "active";
+        var sizeGroup = r.SizeGroup ?? SizeGroups.Clothing;
         if (name is null || name.Length is < 1 or > 20) return (null, Invalid("name", "Name must be between 1 and 20 characters."));
         if (status is not ("active" or "hidden")) return (null, Invalid("status", "Status must be 'active' or 'hidden'."));
+        if (!SizeGroups.IsValid(sizeGroup)) return (null, Invalid("sizeGroup", "Size group must be 'clothing', 'one_size', 'belt' or 'socks'."));
         if (await SizeNameTakenAsync(name, null)) return (null, Invalid("name", "A size with this name already exists."));
         if (r.DisplayOrder is < 0 or > 10_000) return (null, Invalid("displayOrder", "Display order must be between 0 and 10000."));
         var highest = (await sizes.Find(Builders<SizeDocument>.Filter.Empty).ToListAsync())
             .Select(x => x.DisplayOrder ?? (int)x.SizeId).DefaultIfEmpty(0).Max();
         var size = new SizeDocument
         {
-            SizeId = await counters.NextAsync("sizes"), Name = name, Status = status, DisplayOrder = r.DisplayOrder ?? highest + 1
+            SizeId = await counters.NextAsync("sizes"), Name = name, SizeGroup = sizeGroup, Status = status,
+            DisplayOrder = r.DisplayOrder ?? highest + 1
         };
         await sizes.InsertOneAsync(size);
-        return (new AdminSizeResponse(size.SizeId, name, status, 0, size.DisplayOrder!.Value), null);
+        return (new AdminSizeResponse(size.SizeId, name, status, 0, size.DisplayOrder!.Value, sizeGroup), null);
     }
 
     public async Task<(AdminSizeResponse? Size, IResult? Error)> UpdateSizeAsync(long id, SizeRequest r)
@@ -190,7 +217,7 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         var updates = new List<UpdateDefinition<SizeDocument>>();
         if (r.Name is not null)
         {
-            var name = r.Name.Trim();
+            var name = TidySizeName(r.Name);
             if (name.Length is < 1 or > 20) return (null, Invalid("name", "Name must be between 1 and 20 characters."));
             if (await SizeNameTakenAsync(name, id)) return (null, Invalid("name", "A size with this name already exists."));
             updates.Add(u.Set(s => s.Name, name));
@@ -205,10 +232,17 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
             if (order is < 0 or > 10_000) return (null, Invalid("displayOrder", "Display order must be between 0 and 10000."));
             updates.Add(u.Set(s => s.DisplayOrder, order));
         }
+        if (r.SizeGroup is not null)
+        {
+            if (!SizeGroups.IsValid(r.SizeGroup))
+                return (null, Invalid("sizeGroup", "Size group must be 'clothing', 'one_size', 'belt' or 'socks'."));
+            updates.Add(u.Set(s => s.SizeGroup, r.SizeGroup));
+        }
         if (updates.Count > 0) await sizes.UpdateOneAsync(s => s.SizeId == id, u.Combine(updates));
         var after = await sizes.Find(s => s.SizeId == id).FirstAsync();
         return (new AdminSizeResponse(after.SizeId, after.Name, after.Status ?? "active",
-            await variants.CountDocumentsAsync(v => v.SizeId == id), after.DisplayOrder ?? (int)after.SizeId), null);
+            await variants.CountDocumentsAsync(v => v.SizeId == id), after.DisplayOrder ?? (int)after.SizeId,
+            after.SizeGroup ?? SizeGroups.Clothing), null);
     }
 
     public async Task<IResult> DeleteSizeAsync(long id)
@@ -230,8 +264,19 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         return Results.NoContent();
     }
 
-    private async Task<bool> SizeNameTakenAsync(string name, long? exceptId) =>
-        await sizes.Find(s => s.Name.ToLower() == name.ToLower() && s.SizeId != (exceptId ?? 0)).AnyAsync();
+    private async Task<bool> SizeNameTakenAsync(string name, long? exceptId)
+    {
+        var key = DictionaryNames.Key(name);
+        var all = await sizes.Find(Builders<SizeDocument>.Filter.Empty).ToListAsync();
+        return all.Any(s => s.SizeId != (exceptId ?? 0) && DictionaryNames.Key(s.Name) == key);
+    }
+
+    /// <summary>Short letter/number sizes are upper case ("xl" → "XL", "2xl" → "2XL"); en dashes become "-".</summary>
+    private static string TidySizeName(string raw)
+    {
+        var name = (Text.Clean(raw) ?? string.Empty).Replace('–', '-').Replace('—', '-');
+        return name.Length <= 4 && name.All(char.IsLetterOrDigit) ? name.ToUpperInvariant() : name;
+    }
 
     // ---- Colors ---------------------------------------------------------------------------------
 
@@ -239,12 +284,13 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
     {
         var list = await colors.Find(Builders<ColorDocument>.Filter.Empty).SortBy(c => c.ColorId).ToListAsync();
         var counts = await VariantCountsAsync("$color_id");
-        return list.Select(c => new AdminColorResponse(c.ColorId, c.Name, c.HexCode, c.Status ?? "active", counts.GetValueOrDefault(c.ColorId))).ToArray();
+        return list.Select(c => new AdminColorResponse(c.ColorId, c.Name, c.HexCode, c.Status ?? "active",
+            counts.GetValueOrDefault(c.ColorId), c.Slug)).ToArray();
     }
 
     public async Task<(AdminColorResponse? Color, IResult? Error)> CreateColorAsync(ColorRequest r)
     {
-        var name = r.Name?.Trim();
+        var name = r.Name is null ? null : DictionaryNames.Tidy(r.Name);
         var status = r.Status ?? "active";
         var errors = new Dictionary<string, string[]>();
         if (name is null || name.Length is < 1 or > 50) errors["name"] = ["Name must be between 1 and 50 characters."];
@@ -252,11 +298,14 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         if (status is not ("active" or "hidden")) errors["status"] = ["Status must be 'active' or 'hidden'."];
         if (errors.Count > 0) return (null, Results.ValidationProblem(errors));
         var hex = r.HexCode!.ToUpperInvariant();
-        if (await colors.Find(c => c.Name.ToLower() == name!.ToLower() && c.HexCode == hex).AnyAsync())
-            return (null, Invalid("name", "This color already exists."));
-        var color = new ColorDocument { ColorId = await counters.NextAsync("colors"), Name = name!, HexCode = hex, Status = status };
+        var clash = await ColorClashAsync(name!, hex, null);
+        if (clash is not null) return (null, clash);
+        var color = new ColorDocument
+        {
+            ColorId = await counters.NextAsync("colors"), Name = name!, Slug = Slugs.From(name!), HexCode = hex, Status = status
+        };
         await colors.InsertOneAsync(color);
-        return (new AdminColorResponse(color.ColorId, name!, hex, status, 0), null);
+        return (new AdminColorResponse(color.ColorId, name!, hex, status, 0, color.Slug), null);
     }
 
     public async Task<(AdminColorResponse? Color, IResult? Error)> UpdateColorAsync(long id, ColorRequest r)
@@ -266,16 +315,18 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
         var u = Builders<ColorDocument>.Update;
         var updates = new List<UpdateDefinition<ColorDocument>>();
         var errors = new Dictionary<string, string[]>();
+        string? newName = null, newHex = null;
         if (r.Name is not null)
         {
-            var name = r.Name.Trim();
-            if (name.Length is < 1 or > 50) errors["name"] = ["Name must be between 1 and 50 characters."];
-            else updates.Add(u.Set(c => c.Name, name));
+            newName = DictionaryNames.Tidy(r.Name);
+            if (newName.Length is < 1 or > 50) errors["name"] = ["Name must be between 1 and 50 characters."];
+            else updates.Add(u.Set(c => c.Name, newName).Set(c => c.Slug, Slugs.From(newName)));
         }
         if (r.HexCode is not null)
         {
+            newHex = r.HexCode.ToUpperInvariant();
             if (!HexColor.IsMatch(r.HexCode)) errors["hexCode"] = ["Hex code must look like #1A2B3C."];
-            else updates.Add(u.Set(c => c.HexCode, r.HexCode.ToUpperInvariant()));
+            else updates.Add(u.Set(c => c.HexCode, newHex));
         }
         if (r.Status is not null)
         {
@@ -283,10 +334,24 @@ internal sealed class AdminTaxonomyService(IMongoDatabase db, CounterService cou
             else updates.Add(u.Set(c => c.Status, r.Status));
         }
         if (errors.Count > 0) return (null, Results.ValidationProblem(errors));
+        var clash = await ColorClashAsync(newName ?? existing.Name, newHex ?? existing.HexCode, id);
+        if (clash is not null) return (null, clash);
         if (updates.Count > 0) await colors.UpdateOneAsync(c => c.ColorId == id, u.Combine(updates));
         var after = await colors.Find(c => c.ColorId == id).FirstAsync();
         return (new AdminColorResponse(after.ColorId, after.Name, after.HexCode, after.Status ?? "active",
-            await variants.CountDocumentsAsync(v => v.ColorId == id)), null);
+            await variants.CountDocumentsAsync(v => v.ColorId == id), after.Slug), null);
+    }
+
+    /// <summary>A colour name (accent/case/space-insensitive) or hex code may belong to one colour only.</summary>
+    private async Task<IResult?> ColorClashAsync(string name, string? hex, long? exceptId)
+    {
+        var key = DictionaryNames.Key(name);
+        var others = (await colors.Find(Builders<ColorDocument>.Filter.Empty).ToListAsync())
+            .Where(c => c.ColorId != (exceptId ?? 0)).ToList();
+        if (others.Any(c => DictionaryNames.Key(c.Name) == key)) return Invalid("name", "A color with this name already exists.");
+        if (hex is not null && others.Any(c => string.Equals(c.HexCode, hex, StringComparison.OrdinalIgnoreCase)))
+            return Invalid("hexCode", "Another color already uses this hex code.");
+        return null;
     }
 
     private async Task<Dictionary<long, long>> VariantCountsAsync(string field)

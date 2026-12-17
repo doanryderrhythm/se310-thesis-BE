@@ -5,35 +5,30 @@ Bộ `feature-tests-v1` đã được nạp mới vào Docker project `se310-int
 Đã reset toàn bộ database `fashion-store-data` của project này theo yêu cầu. Project
 `se310-thesis-be` ở cổng 8080 không bị thay đổi. Frontend `.env.local` dùng API cổng 8082.
 Snapshot trước reset được lưu tại `.local-backups/before-reset-*.archive.gz` (không commit).
-Catalog mới gồm 24 sản phẩm YaMe (6 áo thun dệt kim, 6 sơ mi, 6 quần dài, 6 áo khoác),
-96 biến thể S/M/L/XL, 48 ảnh local trong repo frontend tại `public/images/seed-yame`.
-Tên, giá và ảnh tham khảo website; tồn kho, bảng size, dữ liệu mua hàng và thông tin
-người dùng là dữ liệu mô phỏng. Màu và nhóm chất liệu đối chiếu từ tên sản phẩm.
-Nguồn và thời điểm tải từng sản phẩm: `mongo-init/mock-data/catalog-sources.json`.
-Collection trực tiếp có thể khác trang hiển thị/cached theo thời điểm truy cập.
-Sản phẩm lấy ảnh, chất liệu, bảng size và biến thể từ catalog hiện có; ID mới,
+Catalog (cập nhật 17/12/2026, nhánh `vantri/feat-catalog-data-cleanup`) gồm **57 sản phẩm nam,
+622 biến thể, 14 danh mục**: 39 quần áo thuộc 8 loại (áo thun, polo, sơ mi, nỉ & hoodie, áo khoác,
+quần dài, quần jean, quần short) lấy từ Coolmate, và 18 phụ kiện thuộc 6 loại (nón, balo, túi, ví,
+thắt lưng, tất) gộp lại từ ảnh YaMe trước đây. Mỗi mẫu có tối đa 3 màu, ảnh theo từng màu, có giá
+gốc (`compare_at_price`). Ảnh nằm ở frontend `public/images/seed-catalog` (quần áo) và
+`public/images/seed-accessories` (phụ kiện). Tên và mô tả đã viết lại; tồn kho, bảng size, dữ liệu
+mua hàng và thông tin người dùng là dữ liệu mô phỏng. Nguồn và thời điểm tải từng sản phẩm/ảnh:
+`mongo-init/mock-data/catalog-sources.json`.
+
+Từ điển dùng chung (id cố định, API chặn tạo trùng tên/hex):
+- Size quần áo `S M L XL 2XL 3XL` (cả quần dài/jean/short); phụ kiện `Free size`;
+  thắt lưng `110 cm`/`120 cm`; tất `39-42`/`43-46`. Giá mọi size của một mẫu bằng nhau.
+- 25 màu tên dạng câu (`Đen`, `Xanh navy`, `Xám nhạt`, …), 7 chất liệu (Cotton, Denim, Vải tổng hợp,
+  Linen, Kaki, Nỉ & len, Da bò), 6 công dụng.
+- Tồn kho mặc định 12 (ngưỡng 5). Hết hàng / còn 2 theo `stockOverrides` trong `catalog.json`:
+  mỗi danh mục, mẫu thứ 2 hết màu đầu size M (phụ kiện: size đầu), mẫu thứ 3 còn 2 ở mọi size
+  của màu đầu; `AT05` hết toàn bộ.
+
+Sản phẩm tình huống lấy ảnh, chất liệu, bảng size và biến thể từ catalog hiện có; ID mới,
 SKU `TEST-*`, slug `test-trai-nghiem-*`. Các bản ghi có `seed_suite` và `seed_key`.
+Ảnh của bản sao chỉ gồm các màu đang bán của bản sao.
 
-## Bổ sung phụ kiện ngày 24/11/2026
-
-Đã thêm độc lập **24 phụ kiện, 32 biến thể và 48 ảnh local** từ YaMe:
-4 nón, 4 balo, 4 túi xách/túi đeo, 4 ví, 4 thắt lưng, 4 vớ.
-Tổng sau hai lần nạp: 54 sản phẩm và 152 biến thể thuộc 10 danh mục.
-Không sửa dữ liệu mua hàng, giỏ, tài khoản hoặc tồn kho có sẵn.
-
-- Nón/balo/túi/ví: Freesize. Thắt lưng: 110 cm/120 cm. Vớ: 39–42/43–46.
-- Size và tồn kho mô phỏng; tên, giá, màu và ảnh tham khảo YaMe.
-- Trong mỗi nhóm: 2 sản phẩm còn 40/biến thể, 1 sản phẩm còn 2/biến thể,
-  1 sản phẩm hết hàng. Tổng 8 biến thể tồn thấp và 8 hết hàng.
-- Có màu phối, chất liệu da bò, giá thấp cho test voucher dưới mức tối thiểu;
-  phụ kiện không dùng bảng số đo cơ thể của áo/quần.
-- Chọn danh mục trên menu/bộ lọc; tìm `nón`, `ví`, `thắt lưng`, `vớ` hoặc từ không dấu.
-  Thử đổi size, mua chung áo + phụ kiện, đổi số lượng vượt tồn và checkout hàng hết.
-- Nguồn: `mongo-init/mock-data/accessories.json`. Ảnh trong frontend `public/images/seed-accessories`.
-- Chạy `./scripts/seed-accessories.ps1` để bổ sung/xác minh; chạy lại không thay đổi
-  dữ liệu đã cài. Reset toàn bộ bằng script reset cũng nạp lại phụ kiện.
-
-Kiểm tra catalog/API phụ kiện: `node scripts/verify-accessories.mjs`.
+Kiểm tra catalog trong DB (chỉ đọc): `mongo-init/verify-catalog.js` (reset đã tự chạy). Kiểm ảnh frontend
+và API: `node scripts/verify-catalog.mjs --api http://localhost:8082/api`.
 
 ## Tài khoản
 
@@ -53,7 +48,7 @@ Mật khẩu chung: **`Demo@12345`**.
 
 | Khu vực | Dữ liệu / cách kiểm tra |
 | --- | --- |
-| Catalog | Tổng 30 sản phẩm, 120 biến thể: 24 sản phẩm nguồn và 6 sản phẩm tình huống (24 biến thể); 5 tình huống đang bán và 1 ẩn. Tìm “Bộ sưu tập trải nghiệm”. Có còn hàng, tồn thấp và hết hàng. Test phân trang, tìm có/không dấu, tên dài, giá, size, màu, chất liệu và danh mục. Ảnh lưu local. |
+| Catalog | Tổng 63 sản phẩm, 646 biến thể: 57 sản phẩm nguồn và 6 sản phẩm tình huống (24 biến thể); 5 tình huống đang bán và 1 ẩn. Tìm “Bộ sưu tập trải nghiệm”. Có còn hàng, tồn thấp và hết hàng. Test phân trang, tìm có/không dấu, tên dài, giá, size, màu, chất liệu và danh mục. Ảnh lưu local. |
 | Giỏ | 5 dòng: 2 dòng được chọn; một dòng giá lúc thêm cao hơn hiện tại; một biến thể còn 2; một hết hàng; một sản phẩm đã ẩn. Thử tick, tăng/giảm, xóa và cảnh báo không thể mua. |
 | Checkout | Dùng 2 dòng được chọn, 2 địa chỉ (nhà/công ty), COD/chuyển khoản và mã giảm giá. Chỉ nhập các thông tin thanh toán đã được cấu hình thật trong Store settings. |
 | Đơn hàng | `TEST-PENDING`, `TEST-CONFIRMED`, `TEST-PACKING`, `TEST-SHIPPING`, `TEST-DELIVERED`, `TEST-CANCELLED`, `TEST-DELIVERY_FAILED`, `TEST-RETURNING_TO_SELLER`, `TEST-RETURNED_TO_SELLER`. Mỗi đơn này có 3 dòng, ảnh, size/màu, số lượng, giá và timeline. Có COD và chuyển khoản. |
@@ -77,8 +72,8 @@ catalog snapshot cùng demo/test fixtures, với ngày đơn/voucher tính lại
 ./scripts/reset-test-data.ps1
 ```
 
-Không cần tải lại ảnh. Chỉ khi muốn cập nhật nguồn YaMe: `node scripts/import-yame-catalog.mjs`
-(cần mạng; ghi lại catalog backend và ảnh frontend), sau đó reset như trên.
+Không cần tải lại ảnh. Chỉ khi muốn đổi danh sách mẫu: sửa `scripts/catalog-picks.json`, chạy
+`node scripts/import-catalog.mjs` (cần mạng; ghi lại `catalog.json` và ảnh frontend), sau đó reset như trên.
 Để phục hồi backup: dừng API và dùng `mongorestore --drop --gzip --archive=<file>`
 trong container MongoDB với tài khoản root của môi trường; khởi động API sau khi phục hồi.
 
@@ -89,8 +84,8 @@ Mỗi luồng có thể thay đổi baseline. Reset lại khi muốn bắt đầ
 | Test | Thao tác | Kết quả mong đợi |
 | --- | --- | --- |
 | Đăng nhập | Admin / khách chính / khách mới / tài khoản khóa | Đúng quyền; khách mới rỗng; tài khoản khóa bị từ chối |
-| Tìm kiếm | Nhập `det kim`, `dệt kim`, rồi chuỗi không có sản phẩm | Tìm có/không dấu; chuỗi không khớp hiển thị trạng thái rỗng |
-| Bộ lọc | Chọn danh mục, màu Đen/Be, size XL, chất liệu Linen, khoảng giá; xóa bộ lọc | Danh sách đúng điều kiện, giá XL có chênh 20.000đ; xóa khôi phục danh sách |
+| Tìm kiếm | Nhập `ao thun`, `áo thun`, `that lung`, rồi chuỗi không có sản phẩm | Tìm có/không dấu; chuỗi không khớp hiển thị trạng thái rỗng |
+| Bộ lọc | Chọn danh mục, màu Đen/Xanh navy, size 2XL, chất liệu Linen, khoảng giá; xóa bộ lọc | Danh sách đúng điều kiện, ảnh thẻ đổi theo màu đã lọc; bộ lọc chỉ hiện size/màu có trong danh mục; xóa khôi phục danh sách |
 | Chi tiết | Mở một sản phẩm nguồn và `/products/test-trai-nghiem-1` | Ảnh, giá, size, màu, bảng size, đánh giá hiển thị; sản phẩm ẩn không bán công khai |
 | Giỏ lỗi | Tăng dòng tồn 2 lên 3; chọn hàng hết/hàng ẩn; kiểm tra dòng đổi giá | Cảnh báo và không cho checkout hàng không thể mua |
 | Checkout | Chỉ chọn hàng còn; đổi địa chỉ; thử COD và chuyển khoản | Tổng tiền khớp dòng hàng, phí ship và giảm giá; đơn tạo đúng tài khoản |

@@ -50,7 +50,7 @@ const schema = [
     name: "categories",
     id: "category_id",
     fields: {
-      category_id: "int", name: "string", slug: "string",
+      category_id: "int", name: "string", slug: "string", group: "string", gender: "string",
       description: "string", status: "string", display_order: "int",
       created_at: "date", updated_at: "date"
     },
@@ -83,7 +83,7 @@ const schema = [
   {
     name: "sizes",
     id: "size_id",
-    fields: { size_id: "int", name: "string", status: "string", display_order: "int" },
+    fields: { size_id: "int", name: "string", size_group: "string", status: "string", display_order: "int" },
     required: ["size_id"],
     indexes: []
   },
@@ -91,7 +91,7 @@ const schema = [
     name: "colors",
     id: "color_id",
     fields: {
-      color_id: "int", name: "string", hex_code: "string", status: "string"
+      color_id: "int", name: "string", slug: "string", hex_code: "string", status: "string"
     },
     required: ["color_id"],
     indexes: []
@@ -160,7 +160,7 @@ const schema = [
     fields: {
       product_id: "int", category_id: "int", size_chart_id: "int",
       name: "string", slug: "string", description: "string", material: "string",
-      base_price: "decimal", status: "string",
+      base_price: "decimal", compare_at_price: "decimal", status: "string",
       material_id: "int", occasion_ids: "array", care_instructions: "string", search_text: "string",
       created_at: "date", updated_at: "date"
     },

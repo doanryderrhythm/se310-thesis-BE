@@ -2,8 +2,11 @@ namespace AuthApi.Features.Catalog;
 
 // ---- Requests ---------------------------------------------------------------------------
 
-internal sealed record CategoryRequest(string? Name, string? Slug, string? Description, int? DisplayOrder, string? Status);
-internal sealed record SizeRequest(string? Name, string? Status, int? DisplayOrder = null);
+/// <summary><c>group</c>: clothing | accessory (default clothing on create).</summary>
+internal sealed record CategoryRequest(
+    string? Name, string? Slug, string? Description, int? DisplayOrder, string? Status, string? Group = null, string? Gender = null);
+/// <summary><c>sizeGroup</c>: clothing | one_size | belt | socks (default clothing on create).</summary>
+internal sealed record SizeRequest(string? Name, string? Status, int? DisplayOrder = null, string? SizeGroup = null);
 internal sealed record ColorRequest(string? Name, string? HexCode, string? Status);
 
 /// <summary>Material (chất liệu) and occasion (công dụng) share the same shape.</summary>
@@ -32,17 +35,19 @@ internal sealed record VariantInput(
 internal sealed record CreateProductRequest(
     string? Name, string? Slug, long? CategoryId, string? Description, string? Material, double? BasePrice,
     long? SizeChartId, string? Status, ImageInput[]? Images, VariantInput[]? Variants,
-    long? MaterialId = null, string? MaterialDetail = null, long[]? OccasionIds = null, string? CareInstructions = null);
+    long? MaterialId = null, string? MaterialDetail = null, long[]? OccasionIds = null, string? CareInstructions = null,
+    double? CompareAtPrice = null);
 
 /// <summary>
 /// PATCH: omitted fields stay unchanged; <c>sizeChartId: 0</c> detaches the size chart and
 /// <c>materialId: 0</c> clears the material. <c>occasionIds</c>, when sent, replaces the whole list.
 /// <c>materialDetail</c> (alias <c>material</c>) is the free text such as "95% cotton, 5% spandex".
+/// <c>compareAtPrice: 0</c> removes the struck-through "was" price.
 /// </summary>
 internal sealed record UpdateProductRequest(
     string? Name, string? Slug, long? CategoryId, string? Description, string? Material, double? BasePrice,
     long? SizeChartId, long? MaterialId = null, string? MaterialDetail = null, long[]? OccasionIds = null,
-    string? CareInstructions = null);
+    string? CareInstructions = null, double? CompareAtPrice = null);
 
 internal sealed record ProductStatusRequest(string? Status);
 internal sealed record ReplaceImagesRequest(ImageInput[]? Images);
@@ -52,14 +57,17 @@ internal sealed record UpdateVariantRequest(string? Sku, double? Price, string? 
 
 internal sealed record AdminCategoryResponse(
     long CategoryId, string Name, string? Slug, string? Description, int DisplayOrder, string Status,
-    long ProductCount, DateTime? CreatedAt, DateTime? UpdatedAt);
+    long ProductCount, DateTime? CreatedAt, DateTime? UpdatedAt, string Group = CategoryGroups.Clothing,
+    string Gender = CategoryGenders.Unisex);
 
 internal sealed record AttributeResponse(
     long Id, string Name, string Slug, string? Description, int DisplayOrder, string Status,
     long ProductCount, DateTime? CreatedAt, DateTime? UpdatedAt);
 
-internal sealed record AdminSizeResponse(long SizeId, string Name, string Status, long VariantCount, int DisplayOrder);
-internal sealed record AdminColorResponse(long ColorId, string Name, string? HexCode, string Status, long VariantCount);
+internal sealed record AdminSizeResponse(
+    long SizeId, string Name, string Status, long VariantCount, int DisplayOrder, string SizeGroup = SizeGroups.Clothing);
+internal sealed record AdminColorResponse(
+    long ColorId, string Name, string? HexCode, string Status, long VariantCount, string? Slug = null);
 
 internal sealed record AdminSizeChartItemResponse(
     long SizeChartItemId, string? SizeLabel, double? ChestCm, double? WaistCm, double? HipCm,
@@ -90,7 +98,8 @@ internal sealed record AdminProductDetail(
     string? Material, double? BasePrice, string Status, long? SizeChartId,
     AdminImageResponse[] Images, AdminVariantResponse[] Variants, DateTime? CreatedAt, DateTime? UpdatedAt,
     long? MaterialId = null, string? MaterialName = null, string? MaterialDetail = null,
-    NamedRef[]? Occasions = null, string? CareInstructions = null, string[]? Warnings = null);
+    NamedRef[]? Occasions = null, string? CareInstructions = null, string[]? Warnings = null,
+    double? CompareAtPrice = null);
 
 internal sealed record UploadResponse(
     string Url, string FileName, long Size, long MediaId, int Width, int Height, double AspectRatio,

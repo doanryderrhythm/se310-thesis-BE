@@ -586,6 +586,11 @@ internal sealed class ProductDocument
     [BsonElement("base_price")]
     public double? BasePrice { get; set; }
 
+    /// <summary>Optional "was" price shown struck through; always greater than <see cref="BasePrice"/>.</summary>
+    [BsonElement("compare_at_price")]
+    [BsonIgnoreIfNull]
+    public double? CompareAtPrice { get; set; }
+
     [BsonElement("status")]
     public string? Status { get; set; }
 
@@ -627,6 +632,16 @@ internal sealed class CategoryDocument
 
     [BsonElement("slug")]
     public string? Slug { get; set; }
+
+    /// <summary><c>clothing</c> or <c>accessory</c> (see <c>CategoryGroups</c>); drives the storefront menu.</summary>
+    [BsonElement("group")]
+    [BsonIgnoreIfNull]
+    public string? Group { get; set; }
+
+    /// <summary><c>male</c>, <c>female</c> or <c>unisex</c> (see <c>CategoryGenders</c>).</summary>
+    [BsonElement("gender")]
+    [BsonIgnoreIfNull]
+    public string? Gender { get; set; }
 
     [BsonElement("description")]
     public string? Description { get; set; }
@@ -734,6 +749,11 @@ internal sealed class SizeDocument
     [BsonElement("name")]
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>clothing | one_size | belt | socks (see <c>SizeGroups</c>); keeps letter sizes apart from accessory sizes.</summary>
+    [BsonElement("size_group")]
+    [BsonIgnoreIfNull]
+    public string? SizeGroup { get; set; }
+
     [BsonElement("status")]
     public string? Status { get; set; }
 
@@ -750,6 +770,11 @@ internal sealed class ColorDocument
 
     [BsonElement("name")]
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>Accent-free key used by the storefront colour filter (<c>?color=xanh-navy</c>).</summary>
+    [BsonElement("slug")]
+    [BsonIgnoreIfNull]
+    public string? Slug { get; set; }
 
     [BsonElement("hex_code")]
     public string? HexCode { get; set; }
