@@ -15,10 +15,8 @@ try {
 db.getSiblingDB('admin').auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD);
 if (process.env.MONGO_INITDB_DATABASE !== 'fashion-store-data') throw new Error('Unexpected database; reset aborted');
 const fs = require('fs');
-for (const name of ['products', 'variants']) {
-  const rows = JSON.parse(fs.readFileSync('/docker-entrypoint-initdb.d/mock-data/' + name + '.json', 'utf8'));
-  if (rows.length < 24) throw new Error('New catalog snapshot is missing');
-}
+const catalog = JSON.parse(fs.readFileSync('/docker-entrypoint-initdb.d/mock-data/catalog.json', 'utf8'));
+if (!catalog.products || catalog.products.length < 40) throw new Error('Catalog snapshot (catalog.json) is missing');
 '@
     & docker exec $container mongosh --quiet --eval $preflight
     if ($LASTEXITCODE -ne 0) { throw 'Preflight failed; no data changed.' }
@@ -34,7 +32,7 @@ for (const name of ['products', 'variants']) {
     & docker exec $container mongosh --quiet --eval ($auth + 'db.dropDatabase();')
     if ($LASTEXITCODE -ne 0) { throw 'Database reset failed.' }
     $databaseReset = $true
-    foreach ($file in @('01-schema.js', '02-seed-products.js', '02a-seed-locations.js', '03-seed-campaigns.js', '04-seed-demo-data.js', '05-seed-feature-tests.js', '06-seed-accessories.js', 'verify-feature-tests.js')) {
+    foreach ($file in @('01-schema.js', '02-seed-products.js', '02a-seed-locations.js', '03-seed-campaigns.js', '04-seed-demo-data.js', '05-seed-feature-tests.js', 'verify-feature-tests.js', 'verify-catalog.js')) {
         & docker exec $container mongosh --quiet --eval ($auth + "load('/docker-entrypoint-initdb.d/$file');")
         if ($LASTEXITCODE -ne 0) { throw "Seed failed at $file. Backup: $backupDirectory/$backupName" }
     }

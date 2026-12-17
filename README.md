@@ -116,7 +116,7 @@ the API only logs "email skipped". Other settings: `Smtp__From`,
 
 | Endpoint | Auth | Request | Success / errors |
 | --- | --- | --- | --- |
-| `GET /api/products/{productId}` · `GET /api/products/slug/{slug}` | Public | None | `200` with product (`slug`, `material` text, `materialGroup {id,name,slug}`, `occasions[]`, `careInstructions`), images (see "Product images"), active variants (`sizeId`, `colorId`, `quantityOnHand`, `quantityReserved`, `availableQuantity`, `inStock`), `totalAvailableQuantity`, and `sizeChart` (the product's own chart, else the default chart of its category; rows have height/weight ranges). `404` if missing or not `active`. |
+| `GET /api/products/{productId}` · `GET /api/products/slug/{slug}` | Public | None | `200` with product (`slug`, `material` text, `materialGroup {id,name,slug}`, `occasions[]`, `careInstructions`, `compareAtPrice` (original price shown struck through, or `null`), `discountPercent` (against the cheapest active variant, or `null`)), images (each has `colorId`, so the gallery can switch with the colour) (see "Product images"), active variants (`sizeId`, `colorId`, `quantityOnHand`, `quantityReserved`, `availableQuantity`, `inStock`), `totalAvailableQuantity`, and `sizeChart` (the product's own chart, else the default chart of its category; rows have height/weight ranges). `404` if missing or not `active`. |
 | `GET /api/cart` | Customer | None | `200` with `items`, `totalQuantity`, `subtotal`, `selectedQuantity`, `selectedSubtotal`. Each item has current price, `availableQuantity`, `isPurchasable`, `selected`, `priceAtAdd` and `priceChanged`; `subtotal` counts purchasable lines, `selectedSubtotal` only the ticked ones (what checkout should use). |
 | `POST /api/cart/items` | Customer | `{"variantId":1,"quantity":2}` (quantity 1–99) | `200` with the updated cart; quantities add up on one line per variant. `400` validation, `404` unknown/inactive variant, `409` if the total would exceed available stock (`availableQuantity` in body). Stock is not reserved. |
 | `PATCH /api/cart/items/{variantId}` | Customer | `{"quantity"?:3,"selected"?:false}` (at least one) | `200` with the cart. `400` for quantity outside 1–99 or an empty body, `404` if the line is not in the cart, `409` above available stock (`availableQuantity`). |
@@ -135,9 +135,10 @@ A review needs a delivered purchase of the product; `order_item_id` is stored.
 
 | Endpoint | Purpose |
 | --- | --- |
-| `GET /api/categories` | Active categories `{categoryId, name, slug, description, displayOrder, productCount}` (active products only) |
+| `GET /api/categories` | Active categories `{categoryId, name, slug, description, displayOrder, productCount, group, gender, imageUrl}` (active products only); `group` is `clothing` or `accessory`, `gender` is `male`, `female` or `unisex` (the menu has one tab per gender with clothing, plus an accessories tab); `imageUrl` is the photo of the category's first active product (lowest id), for menu tiles, or `null` |
 | `GET /api/materials` · `GET /api/occasions` | Active materials (chất liệu: cotton, denim, …) and occasions (công dụng: đi làm, đi chơi, đi học, …) `{id, name, slug, description, displayOrder, productCount}` for the filter checkboxes |
-| `GET /api/products?q=&category=&size=&material=&occasion=&minPrice=&maxPrice=&inStock=&sort=&page=&pageSize=` | Product listing, **active products of active categories only**. `category` = id or slug. `size`, `material`, `occasion` may repeat (`size=M&size=L`) or be comma separated; materials/occasions take slug or id; values within one group are OR, different groups are AND. Size, price range and `inStock=true` must all hold on the **same active variant**. `q` ignores case and accents and matches name + description (every word must match). `sort` = `newest` (default), `price_asc`, `price_desc`, `name_asc`. `pageSize` default 12, max 48. Returns `{items, page, pageSize, totalCount}`; an item is `{productId, slug, name, categoryId, categoryName, priceMin, priceMax, image, hoverImage, colors[], sizes[], inStock, material, materialGroup, occasions[], createdAt}` |
+| `GET /api/products?q=&category=&size=&color=&material=&occasion=&minPrice=&maxPrice=&inStock=&sort=&page=&pageSize=` | Product listing, **active products of active categories only**. `category` = id or slug. `size`, `color`, `material`, `occasion` may repeat (`size=M&size=L`) or be comma separated; sizes take id or name (`2XL`, `Free size`), colours take id, slug (`xanh-navy`) or name (accents optional), materials/occasions take slug or id; values within one group are OR, different groups are AND. Size, colour, price range and `inStock=true` must all hold on the **same active variant**; with a colour filter the card image is a photo of a matching colour. `q` ignores case and accents and matches name + description (every word must match). `sort` = `newest` (default), `price_asc`, `price_desc`, `name_asc`. `pageSize` default 12, max 48. Returns `{items, page, pageSize, totalCount}`; an item is `{productId, slug, name, categoryId, categoryName, priceMin, priceMax, image, hoverImage, colors[{colorId, name, hexCode, slug, imageUrl}], sizes[], inStock, material, materialGroup, occasions[], createdAt, compareAtPrice, discountPercent, ratingAverage, ratingCount}` (`imageUrl` = first photo of that colour, for swatches; rating = published reviews, `ratingAverage` `null` when none) |
+| `GET /api/catalog/facets?category=&q=` | Filter options for a category (id or slug) and/or search text, counting active products with at least one active variant: `{sizes[{sizeId, name, sizeGroup, productCount}], colors[{colorId, name, slug, hexCode, productCount}], materials[{id, name, slug, productCount}], occasions[…], priceMin, priceMax, productCount}`. Only values some product in scope sells are listed; sizes follow `displayOrder`. `q` max 100 characters |
 | `GET /api/products/{id}` · `GET /api/products/slug/{slug}` | Detail (see above) |
 | `GET /api/size-charts/{id}` | A size chart with its rows |
 | `GET /api/products/{id}/size-suggestion?heightCm=&weightKg=` | Suggests a size from the chart's height/weight ranges: `{suggestedSize, matchType: exact\|closest\|none, inStock, candidates[]}`; height 50–250, weight 10–250, at least one of them |
@@ -282,12 +283,35 @@ the time of writing so they can be tested right away):
 
 On an existing volume run, in order, `01-schema.js` (adds the new collections
 and fields: campaigns, vouchers, notifications, returns, inventory movements,
-product slugs, locations, …), then `02-seed-products.js` (refreshes the catalog and adds category `display_order`, the materials and
-occasions lists, product material/occasion/care/search text, image order and size-chart height/weight
-ranges; legacy `inactive` statuses become `hidden`), `02a-seed-locations.js` (the province /
+product slugs, locations, category `group`, size `size_group`, colour `slug`, product
+`compare_at_price`, …), then `02-seed-products.js` (see "Catalog seed" below), `02a-seed-locations.js` (the province /
 district / ward catalog; required for addresses), `03-seed-campaigns.js` and optionally
 `04-seed-demo-data.js` (see "Demo data" below), using the same `mongosh`
-command as above. Rebuild the API image afterwards, and start Mailpit with
+command as above.
+
+#### Catalog seed
+
+`02-seed-products.js` reads `mongo-init/mock-data/catalog.json`: 57 men's products (39 clothes in
+8 categories — t-shirts, polos, shirts, sweatshirts & hoodies, jackets, trousers, jeans, shorts — and
+18 accessories in 6 categories — caps, backpacks, bags, wallets, belts, socks), 622 variants
+(up to 3 colours per product, photos per colour), one default size chart per clothing category
+(height/weight ranges) and fixed-id dictionaries (14 categories, 11 sizes, 25 colours, 7 materials,
+6 occasions). Every variant starts with 12 in stock (threshold 5) except the out-of-stock and
+low-stock SKUs listed in `stockOverrides`, which `04-seed-demo-data.js` also uses. SKUs are
+`{CODE}-{COLOUR}-{SIZE}` in upper case (`AT01-DEN-M`). The script can be rerun on a database
+seeded from the same catalog; it refuses to run (and changes nothing) on a database that holds
+another catalog (the older YaMe data, or products created in the admin), so reset that database
+first (`scripts/reset-test-data.ps1` for the `se310-integration` project, or a new volume).
+`verify-catalog.js` is a read-only check of the dictionaries, products, variants, stock and images;
+`node scripts/verify-catalog.mjs [--fe ../se310-thesis-FE] [--api http://localhost:8080/api]` checks that
+every photo exists in the front end and, with `--api`, that the public catalog endpoints serve the data.
+
+`catalog.json` and `catalog-sources.json` (source URL of every product and photo) are built by
+`node scripts/import-catalog.mjs [--force-images]` from the hand-picked list in
+`scripts/catalog-picks.json` (Coolmate pages for clothes; accessories from the earlier YaMe
+snapshot). Product names and descriptions are rewritten; photos (900×1200 JPEG) are saved to the
+front end's `public/images/seed-catalog/`. The data is for coursework demos only; the source
+shops keep the rights to their photos. Rebuild the API image afterwards, and start Mailpit with
 `docker compose up -d`. Set `Store__*` and `RateLimit__AuthPerMinute` through `.env` (see
 `.env.example`). For a real (non-demo) admin, promote a registered
 account with `db.users.updateOne({phone:"…"},{$set:{role:"admin"}})` in Mongo
@@ -336,15 +360,15 @@ never counted as revenue); `netRevenue = grossRevenue − refundAmount`.
 | `GET /api/admin/products?q=&categoryId=&materialId=&occasionId=&status=&sort=newest\|name\|price&page=&pageSize=` | Table: `{productId, name, slug, categoryId, categoryName, materialId, materialName, status, thumbnailUrl, variantCount, priceMin, priceMax, totalAvailable, createdAt, updatedAt}`. `q` matches name or SKU; `status` = `draft`, `active`, `hidden` |
 | `POST /api/admin/products` | Create everything in one request (below). `201` with the detail. `400` field errors |
 | `GET /api/admin/products/{id}` | Edit form: info (`materialId`, `materialName`, `materialDetail`, `occasions[{id,name}]`, `careInstructions`), `images[]`, `variants[]` with `onHand`, `reserved`, `available`, `lowStockThreshold`, `hasOrders`, and `warnings[]` (fewer than 3 photos, photo not 3:4) |
-| `PATCH /api/admin/products/{id}` | Partial update of `name`, `slug`, `categoryId`, `description`, `materialDetail` (alias `material`), `materialId` (`0` clears), `occasionIds` (replaces the list), `careInstructions`, `basePrice`, `sizeChartId` (`0` detaches the chart). Does not touch status, images or variants |
+| `PATCH /api/admin/products/{id}` | Partial update of `name`, `slug`, `categoryId`, `description`, `materialDetail` (alias `material`), `materialId` (`0` clears), `occasionIds` (replaces the list), `careInstructions`, `basePrice`, `compareAtPrice` (`0` clears; must stay above the base price), `sizeChartId` (`0` detaches the chart). Does not touch status, images or variants |
 | `PATCH /api/admin/products/{id}/status` | `{"status":"draft\|active\|hidden"}`. Activating needs a description ≥ 20 chars, a material, ≥ 1 occasion, ≥ 1 image and ≥ 1 active variant, otherwise `409 {message}` says what is missing. Only `active` products show on the storefront |
 | `PUT /api/admin/products/{id}/images` | Replace the whole gallery `{"images":[{mediaId \| url, altText?, colorId?, sortOrder?, isPrimary?, focalX?, focalY?}]}`; the image flagged `isPrimary` (else the lowest `sortOrder`) comes first and is the thumbnail; an active product keeps ≥ 1 image. Response has `warnings` |
 | `POST /api/admin/uploads/images` | `multipart/form-data` field `file` → `201 {mediaId, url, width, height, aspectRatio, srcset{w400,w800,w1200}, warnings[]}`. See "Product images" |
 | `GET /api/media/{file}` | Public, serves uploaded images (long cache) |
 | `GET/POST /api/admin/materials` · `GET/PATCH/DELETE /api/admin/materials/{id}` · same for `/api/admin/occasions` | Managed lists `{id, name, slug, description, displayOrder, status(active\|hidden), productCount}`; names unique (accent/case-insensitive); `DELETE` is `409` while a product uses it (hide it instead) |
 | `POST /api/admin/products/{id}/variants` · `PATCH /api/admin/variants/{variantId}` · `DELETE /api/admin/variants/{variantId}` | Add (`sku, sizeId, colorId, price?, status?, initialOnHand?, lowStockThreshold?`), edit (`sku, price, status`), delete a variant. Each returns the refreshed product detail. `409` for a duplicate size+colour or SKU, for deleting a variant that is in an order (hide it instead) and for removing the last active variant of an active product |
-| `GET/POST /api/admin/categories` · `GET/PATCH/DELETE /api/admin/categories/{id}` | Categories `{categoryId, name, slug, description, displayOrder, status(active\|hidden), productCount}`; list takes `q`, `status`; `DELETE` is `409` while products or size charts use it |
-| `GET/POST /api/admin/sizes` · `PATCH/DELETE /api/admin/sizes/{id}` · `GET/POST /api/admin/colors` · `PATCH/DELETE /api/admin/colors/{id}` | Dropdown data and maintenance (`name`, `displayOrder` for sizes, `hexCode` like `#1A2B3C`, `status`); `DELETE` is `409` while variants (or images, for colors) use it |
+| `GET/POST /api/admin/categories` · `GET/PATCH/DELETE /api/admin/categories/{id}` | Categories `{categoryId, name, slug, description, displayOrder, status(active\|hidden), productCount, group(clothing\|accessory, default clothing), gender(male\|female\|unisex, default unisex)}`; list takes `q`, `status`; `DELETE` is `409` while products or size charts use it |
+| `GET/POST /api/admin/sizes` · `PATCH/DELETE /api/admin/sizes/{id}` · `GET/POST /api/admin/colors` · `PATCH/DELETE /api/admin/colors/{id}` | Dropdown data and maintenance (`name`, `displayOrder` and `sizeGroup` (`clothing`\|`one_size`\|`belt`\|`socks`, default `clothing`) for sizes, `hexCode` like `#1A2B3C`, `status`; colours also return a `slug`); `DELETE` is `409` while variants (or images, for colors) use it. See "Catalog dictionaries" for the duplicate rules |
 | `GET /api/admin/size-charts?categoryId=` · `GET/PUT/DELETE /api/admin/size-charts/{id}` · `POST /api/admin/size-charts` · `POST /api/admin/size-charts/{id}/duplicate` | Size charts `{name, description, categoryId, isDefault, items:[{sizeLabel, chestCm, waistCm, hipCm, lengthCm, notes, heightMinCm, heightMaxCm, weightMinKg, weightMaxKg, displayOrder}]}`. `PUT` keeps the id of rows whose label stays; `isDefault` (needs a category; one per category) is the chart shown for products without their own; `duplicate` copies a chart (`{"name"?}`); `DELETE` is `409` while a product uses the chart |
 
 `POST /api/admin/products` body (`status` defaults to `draft`; `slug` is
@@ -356,7 +380,7 @@ generated from the name when omitted; SKUs are unique across the shop):
   "description": "At least 20 characters when the product is active.",
   "materialId": 1, "materialDetail": "Cotton 95%, spandex 5%", "occasionIds": [1, 3],
   "careInstructions": "Giặt nước mát, không dùng chất tẩy.",
-  "basePrice": 199000, "sizeChartId": null, "status": "draft",
+  "basePrice": 199000, "compareAtPrice": 249000, "sizeChartId": null, "status": "draft",
   "images": [{"mediaId": 12, "altText": "Mặt trước", "colorId": 1, "isPrimary": true, "focalX": 0.5, "focalY": 0.3}],
   "variants": [{"sku": "TSHIRT-M-BLK", "sizeId": 2, "colorId": 1, "price": 199000, "status": "active",
                 "lowStockThreshold": 5}]
@@ -369,6 +393,24 @@ through goods receipts. Validation keys to translate: `name`, `slug`, `categoryI
 `variants` (list of messages), `sku`, `price`, `displayOrder`, `hexCode`,
 `items`. Product `status` values: `draft`, `active`, `hidden` (older rows with
 `inactive` are returned as `hidden`).
+`compareAtPrice` (optional original price) must be greater than `basePrice` and at most 100,000,000;
+it is only displayed (struck-through price and `-x%`), checkout always charges the variant price.
+
+#### Catalog dictionaries
+
+Categories, sizes and colours are shared dictionaries, so the API refuses near-duplicates.
+Names are compared after trimming, ignoring case, accents, spaces, `-` and `_`
+(`"  đen "` = `Đen`, `free size` = `Free size`, `2xl` = `2XL`):
+
+- category or size name already used → `400 errors.name`; colour name already used → `400 errors.name`;
+  colour hex already used (any case) → `400 errors.hexCode`;
+- `group` must be `clothing` or `accessory` → `400 errors.group`; `gender` must be `male`, `female` or `unisex` → `400 errors.gender`; `sizeGroup` must be `clothing`,
+  `one_size`, `belt` or `socks` → `400 errors.sizeGroup`; `compareAtPrice` → `400 errors.compareAtPrice`;
+- names are tidied on save (single spaces, first letter upper case); short size names
+  (≤ 4 letters/digits, e.g. `xl`) are stored upper case; colour slugs are generated from the name.
+
+The seeded catalog uses letter sizes for clothes and trousers (`S M L XL 2XL 3XL`), `Free size`
+for one-size accessories, `110 cm`/`120 cm` for belts and `39-42`/`43-46` for socks.
 
 ### Inventory (A06)
 

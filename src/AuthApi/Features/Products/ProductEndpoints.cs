@@ -24,7 +24,8 @@ internal sealed record ProductDetailResponse(
     string? Material, double? BasePrice, string? Status,
     PublicImage[] Images, ProductDetailVariantResponse[] Variants,
     int TotalAvailableQuantity, SizeChartResponse? SizeChart,
-    string? Slug = null, PublicRef? MaterialGroup = null, PublicRef[]? Occasions = null, string? CareInstructions = null);
+    string? Slug = null, PublicRef? MaterialGroup = null, PublicRef[]? Occasions = null, string? CareInstructions = null,
+    double? CompareAtPrice = null, int? DiscountPercent = null);
 
 internal static class ProductEndpoints
 {
@@ -86,7 +87,9 @@ internal static class ProductEndpoints
                 bundle.ImagesByProduct.GetValueOrDefault(product.ProductId, [])
                     .Select((i, index) => PublicImages.From(i, index)).ToArray(),
                 variants, variants.Sum(v => v.AvailableQuantity), chartResponse,
-                product.Slug, materialGroup, occasionRefs, product.CareInstructions);
+                product.Slug, materialGroup, occasionRefs, product.CareInstructions,
+                product.CompareAtPrice,
+                Discounts.Percent(product.CompareAtPrice, variants.Select(v => v.Price).Where(x => x is not null).DefaultIfEmpty(product.BasePrice).Min()));
         }
 
         // ---- Product list and lookups -------------------------------------------------------------
@@ -113,8 +116,14 @@ internal static class ProductEndpoints
 
             string[] Many(string key) => context.Request.Query[key].SelectMany(v => (v ?? "").Split(',')).ToArray();
             var query = new ProductListQuery(q, category, Many("size"), Many("material"), Many("occasion"),
-                minPrice, maxPrice, inStock == true, sortKey, p, ps);
+                minPrice, maxPrice, inStock == true, sortKey, p, ps, Many("color"));
             return Results.Ok(await listing.ListAsync(query));
+        });
+
+        app.MapGet("/api/catalog/facets", async (string? category, string? q) =>
+        {
+            if (q is { Length: > 100 }) return Invalid("q", "Search text must be at most 100 characters.");
+            return Results.Ok(await listing.FacetsAsync(category, q));
         });
 
         // ---- Detail ----------------------------------------------------------------------------------

@@ -115,7 +115,7 @@ internal sealed partial class AdminProductService(
             product.Material,
             (product.OccasionIds ?? []).Where(occasionList.ContainsKey)
                 .Select(id => new NamedRef(id, occasionList[id]["name"].AsString)).ToArray(),
-            product.CareInstructions, ImageWarnings(imageList));
+            product.CareInstructions, ImageWarnings(imageList), product.CompareAtPrice);
     }
 
     private static string[] ImageWarnings(ProductImageDocument[] list)
@@ -155,6 +155,9 @@ internal sealed partial class AdminProductService(
         var occasionIds = (r.OccasionIds ?? []).Distinct().ToList();
         await ValidateAttributesAsync(materialId, occasionIds, errors);
         if (r.BasePrice is not > 0 or > CampaignMaxPrice) errors["basePrice"] = ["Base price must be greater than 0 and at most 100,000,000."];
+        double? compareAtPrice = r.CompareAtPrice is > 0 ? r.CompareAtPrice : null;
+        if (compareAtPrice is { } was && (was > CampaignMaxPrice || r.BasePrice is not { } basePrice || was <= basePrice))
+            errors["compareAtPrice"] = [CompareAtPriceMessage];
         if (r.CategoryId is null || !await categories.Find(c => c.CategoryId == r.CategoryId).AnyAsync())
             errors["categoryId"] = ["Category does not exist."];
         if (r.SizeChartId is { } chartId && !await charts.Find(c => c.SizeChartId == chartId).AnyAsync())
@@ -201,7 +204,7 @@ internal sealed partial class AdminProductService(
             Name = name!, Slug = slug, Description = description, Material = materialDetail,
             MaterialId = materialId, OccasionIds = occasionIds.Count > 0 ? occasionIds : null, CareInstructions = care,
             SearchText = SearchTextOf(name!, description),
-            BasePrice = r.BasePrice, Status = status, CreatedAt = now, UpdatedAt = now
+            BasePrice = r.BasePrice, CompareAtPrice = compareAtPrice, Status = status, CreatedAt = now, UpdatedAt = now
         };
         try
         {
@@ -219,6 +222,8 @@ internal sealed partial class AdminProductService(
     }
 
     private const double CampaignMaxPrice = 100_000_000;
+    private const string CompareAtPriceMessage =
+        "Compare-at price must be greater than the base price and at most 100,000,000 (0 removes it).";
 
     public static string SearchTextOf(string name, string? description) =>
         Text.Fold($"{name} {description}");
@@ -317,6 +322,13 @@ internal sealed partial class AdminProductService(
             if (price is <= 0 or > CampaignMaxPrice) errors["basePrice"] = ["Base price must be greater than 0 and at most 100,000,000."];
             else u = u.Set(p => p.BasePrice, price);
         }
+        // The "was" price must stay above the selling price, whichever of the two this request changes.
+        var finalBase = r.BasePrice ?? product.BasePrice;
+        var finalCompare = r.CompareAtPrice is { } sent ? (sent == 0 ? null : sent) : product.CompareAtPrice;
+        if (r.CompareAtPrice is < 0 || finalCompare is { } was && (was > CampaignMaxPrice || finalBase is not { } fb || was <= fb))
+            errors["compareAtPrice"] = [CompareAtPriceMessage];
+        else if (r.CompareAtPrice is not null)
+            u = finalCompare is null ? u.Unset(p => p.CompareAtPrice) : u.Set(p => p.CompareAtPrice, finalCompare);
         if (r.SizeChartId is { } chart)
         {
             if (chart == 0) u = u.Set(p => p.SizeChartId, null);

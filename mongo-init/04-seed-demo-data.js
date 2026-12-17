@@ -113,14 +113,17 @@ for (const image of db.product_images.find({}).sort({ sort_order: 1, image_id: 1
 }
 const sizeNames = Object.fromEntries(db.sizes.find({}).toArray().map((s) => [s.size_id, s.name]));
 const colorNames = Object.fromEntries(db.colors.find({}).toArray().map((c) => [c.color_id, c.name]));
+const stockRules = JSON.parse(require("fs").readFileSync(
+  "/docker-entrypoint-initdb.d/mock-data/catalog.json", "utf8")).stockOverrides;
+const soldOutSkus = new Set(stockRules.soldOut);
+const lowStockSkus = new Set(stockRules.lowStock);
 const stock = {};
 for (const v of variants) {
-  const soldOut = v.sku === "P02-M-0" || v.sku === "P11-L-0";
-  const low = v.sku === "P07-S-0" || v.sku === "P15-M-0";
-  stock[v.variant_id] = { onHand: soldOut ? 0 : low ? 2 : 12, reserved: 0 };
+  const onHand = soldOutSkus.has(v.sku) ? 0 : lowStockSkus.has(v.sku) ? stockRules.lowStockQuantity : stockRules.defaultQuantity;
+  stock[v.variant_id] = { onHand, reserved: 0 };
 }
 // Variants we are allowed to sell in demo orders: well stocked and active.
-const pool = variants.filter((v) => stock[v.variant_id].onHand === 12 && v.status === "active");
+const pool = variants.filter((v) => stock[v.variant_id].onHand === stockRules.defaultQuantity && v.status === "active");
 const remaining = (v) => stock[v.variant_id].onHand - stock[v.variant_id].reserved;
 
 // ---- 3. orders --------------------------------------------------------------------------------------

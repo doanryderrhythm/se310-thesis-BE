@@ -67,10 +67,13 @@
       status: i === 5 ? "hidden" : "active", created_at: ago(20 - i), updated_at: now,
     });
     products.push(product);
-    const sourceImages = db.product_images.find({ product_id: source.product_id }).sort({ sort_order: 1 }).toArray();
+    const sourceVariants = db.product_variants.find({ product_id: source.product_id, status: "active" }).sort({ variant_id: 1 }).limit(4).toArray();
+    // Copy only the photos of colours the copy actually sells (catalog products have one gallery per colour).
+    const soldColors = new Set(sourceVariants.map(v => Number(v.color_id)));
+    const sourceImages = db.product_images.find({ product_id: source.product_id }).sort({ sort_order: 1 }).toArray()
+      .filter(image => image.color_id == null || soldColors.has(Number(image.color_id)));
     sourceImages.forEach((image, j) => ensure("product_images", "image_id", `image-${i}-${j}`, { ...clean(image), product_id: product.product_id }));
     images.push(sourceImages[0].image_url);
-    const sourceVariants = db.product_variants.find({ product_id: source.product_id, status: "active" }).sort({ variant_id: 1 }).limit(4).toArray();
     variants[i] = sourceVariants.map((v, j) => {
       const variant = ensure("product_variants", "variant_id", `variant-${i}-${j}`, {
         ...clean(v), product_id: product.product_id, sku: `TEST-P${i + 1}-${j + 1}`, status: "active", created_at: ago(20), updated_at: now,

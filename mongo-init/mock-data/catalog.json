@@ -1,0 +1,3487 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-17T16:22:28.487Z",
+  "dictionaries": {
+    "categories": [
+      {
+        "id": 1,
+        "slug": "ao-thun",
+        "name": "Áo thun",
+        "group": "clothing"
+      },
+      {
+        "id": 2,
+        "slug": "ao-so-mi",
+        "name": "Áo sơ mi",
+        "group": "clothing"
+      },
+      {
+        "id": 3,
+        "slug": "quan-dai",
+        "name": "Quần dài",
+        "group": "clothing"
+      },
+      {
+        "id": 4,
+        "slug": "ao-khoac",
+        "name": "Áo khoác",
+        "group": "clothing"
+      },
+      {
+        "id": 5,
+        "slug": "ao-polo",
+        "name": "Áo polo",
+        "group": "clothing"
+      },
+      {
+        "id": 6,
+        "slug": "ao-ni-hoodie",
+        "name": "Áo nỉ & hoodie",
+        "group": "clothing"
+      },
+      {
+        "id": 7,
+        "slug": "quan-jean",
+        "name": "Quần jean",
+        "group": "clothing"
+      },
+      {
+        "id": 8,
+        "slug": "quan-short",
+        "name": "Quần short",
+        "group": "clothing"
+      },
+      {
+        "id": 9,
+        "slug": "non",
+        "name": "Nón",
+        "group": "accessory"
+      },
+      {
+        "id": 10,
+        "slug": "balo",
+        "name": "Balo",
+        "group": "accessory"
+      },
+      {
+        "id": 11,
+        "slug": "tui",
+        "name": "Túi",
+        "group": "accessory"
+      },
+      {
+        "id": 12,
+        "slug": "vi",
+        "name": "Ví",
+        "group": "accessory"
+      },
+      {
+        "id": 13,
+        "slug": "that-lung",
+        "name": "Thắt lưng",
+        "group": "accessory"
+      },
+      {
+        "id": 14,
+        "slug": "tat",
+        "name": "Tất",
+        "group": "accessory"
+      }
+    ],
+    "displayOrder": [
+      "ao-thun",
+      "ao-polo",
+      "ao-so-mi",
+      "ao-ni-hoodie",
+      "ao-khoac",
+      "quan-dai",
+      "quan-jean",
+      "quan-short",
+      "non",
+      "balo",
+      "tui",
+      "vi",
+      "that-lung",
+      "tat"
+    ],
+    "sizes": [
+      {
+        "id": 1,
+        "name": "S",
+        "group": "clothing"
+      },
+      {
+        "id": 2,
+        "name": "M",
+        "group": "clothing"
+      },
+      {
+        "id": 3,
+        "name": "L",
+        "group": "clothing"
+      },
+      {
+        "id": 4,
+        "name": "XL",
+        "group": "clothing"
+      },
+      {
+        "id": 5,
+        "name": "2XL",
+        "group": "clothing"
+      },
+      {
+        "id": 6,
+        "name": "3XL",
+        "group": "clothing"
+      },
+      {
+        "id": 7,
+        "name": "Free size",
+        "group": "one_size"
+      },
+      {
+        "id": 8,
+        "name": "110 cm",
+        "group": "belt"
+      },
+      {
+        "id": 9,
+        "name": "120 cm",
+        "group": "belt"
+      },
+      {
+        "id": 10,
+        "name": "39-42",
+        "group": "socks"
+      },
+      {
+        "id": 11,
+        "name": "43-46",
+        "group": "socks"
+      }
+    ],
+    "colors": [
+      {
+        "id": 1,
+        "slug": "den",
+        "name": "Đen",
+        "hex": "#1f1f1f"
+      },
+      {
+        "id": 2,
+        "slug": "trang",
+        "name": "Trắng",
+        "hex": "#f7f7f5"
+      },
+      {
+        "id": 3,
+        "slug": "kem",
+        "name": "Kem",
+        "hex": "#efe6d2"
+      },
+      {
+        "id": 4,
+        "slug": "be",
+        "name": "Be",
+        "hex": "#d9c6a5"
+      },
+      {
+        "id": 5,
+        "slug": "xam-nhat",
+        "name": "Xám nhạt",
+        "hex": "#c9c9c9"
+      },
+      {
+        "id": 6,
+        "slug": "xam",
+        "name": "Xám",
+        "hex": "#8c8c8c"
+      },
+      {
+        "id": 7,
+        "slug": "xam-dam",
+        "name": "Xám đậm",
+        "hex": "#4d4d4d"
+      },
+      {
+        "id": 8,
+        "slug": "xanh-navy",
+        "name": "Xanh navy",
+        "hex": "#1f2a44"
+      },
+      {
+        "id": 9,
+        "slug": "xanh-duong",
+        "name": "Xanh dương",
+        "hex": "#3a6ea5"
+      },
+      {
+        "id": 10,
+        "slug": "xanh-duong-nhat",
+        "name": "Xanh dương nhạt",
+        "hex": "#a7c7e7"
+      },
+      {
+        "id": 11,
+        "slug": "xanh-jean-dam",
+        "name": "Xanh jean đậm",
+        "hex": "#2f4868"
+      },
+      {
+        "id": 12,
+        "slug": "xanh-jean-nhat",
+        "name": "Xanh jean nhạt",
+        "hex": "#8fa9c8"
+      },
+      {
+        "id": 13,
+        "slug": "xanh-ngoc",
+        "name": "Xanh ngọc",
+        "hex": "#5fb3a6"
+      },
+      {
+        "id": 14,
+        "slug": "xanh-reu",
+        "name": "Xanh rêu",
+        "hex": "#5b6447"
+      },
+      {
+        "id": 15,
+        "slug": "xanh-la",
+        "name": "Xanh lá",
+        "hex": "#3f8f5a"
+      },
+      {
+        "id": 16,
+        "slug": "xanh-la-dam",
+        "name": "Xanh lá đậm",
+        "hex": "#245843"
+      },
+      {
+        "id": 17,
+        "slug": "nau",
+        "name": "Nâu",
+        "hex": "#8a6446"
+      },
+      {
+        "id": 18,
+        "slug": "nau-dam",
+        "name": "Nâu đậm",
+        "hex": "#4e3426"
+      },
+      {
+        "id": 19,
+        "slug": "do",
+        "name": "Đỏ",
+        "hex": "#c0392b"
+      },
+      {
+        "id": 20,
+        "slug": "do-do",
+        "name": "Đỏ đô",
+        "hex": "#7b1f2b"
+      },
+      {
+        "id": 21,
+        "slug": "hong",
+        "name": "Hồng",
+        "hex": "#e3a6b4"
+      },
+      {
+        "id": 22,
+        "slug": "cam",
+        "name": "Cam",
+        "hex": "#e07b39"
+      },
+      {
+        "id": 23,
+        "slug": "vang",
+        "name": "Vàng",
+        "hex": "#e2bd3a"
+      },
+      {
+        "id": 24,
+        "slug": "tim",
+        "name": "Tím",
+        "hex": "#6c4f9c"
+      },
+      {
+        "id": 25,
+        "slug": "nhieu-mau",
+        "name": "Nhiều màu",
+        "hex": "#b5a18b"
+      }
+    ],
+    "materials": [
+      {
+        "id": 1,
+        "slug": "cotton",
+        "name": "Cotton"
+      },
+      {
+        "id": 2,
+        "slug": "denim",
+        "name": "Denim"
+      },
+      {
+        "id": 3,
+        "slug": "synthetic",
+        "name": "Vải tổng hợp"
+      },
+      {
+        "id": 4,
+        "slug": "linen",
+        "name": "Linen"
+      },
+      {
+        "id": 5,
+        "slug": "kaki",
+        "name": "Kaki"
+      },
+      {
+        "id": 6,
+        "slug": "wool",
+        "name": "Nỉ & len"
+      },
+      {
+        "id": 7,
+        "slug": "leather",
+        "name": "Da bò"
+      }
+    ],
+    "occasions": [
+      {
+        "id": 1,
+        "slug": "daily",
+        "name": "Mặc hằng ngày"
+      },
+      {
+        "id": 2,
+        "slug": "work",
+        "name": "Đi làm / Công sở"
+      },
+      {
+        "id": 3,
+        "slug": "casual",
+        "name": "Đi chơi"
+      },
+      {
+        "id": 4,
+        "slug": "outdoor",
+        "name": "Khoác ngoài"
+      },
+      {
+        "id": 5,
+        "slug": "school",
+        "name": "Đi học"
+      },
+      {
+        "id": 6,
+        "slug": "sport",
+        "name": "Thể thao"
+      }
+    ]
+  },
+  "sizeCharts": [
+    {
+      "id": 1,
+      "category": "ao-thun",
+      "name": "Bảng size áo thun",
+      "items": [
+        {
+          "size": "S",
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "lengthCm": 65,
+          "chestCm": 94
+        },
+        {
+          "size": "M",
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "lengthCm": 67,
+          "chestCm": 98
+        },
+        {
+          "size": "L",
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "lengthCm": 69,
+          "chestCm": 102
+        },
+        {
+          "size": "XL",
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "lengthCm": 71,
+          "chestCm": 106
+        },
+        {
+          "size": "2XL",
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "lengthCm": 73,
+          "chestCm": 110
+        },
+        {
+          "size": "3XL",
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "lengthCm": 75,
+          "chestCm": 114
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "category": "ao-so-mi",
+      "name": "Bảng size áo sơ mi",
+      "items": [
+        {
+          "size": "S",
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "lengthCm": 70.5,
+          "chestCm": 97
+        },
+        {
+          "size": "M",
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "lengthCm": 72.5,
+          "chestCm": 102
+        },
+        {
+          "size": "L",
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "lengthCm": 74.5,
+          "chestCm": 107
+        },
+        {
+          "size": "XL",
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "lengthCm": 76.5,
+          "chestCm": 112
+        },
+        {
+          "size": "2XL",
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "lengthCm": 78.5,
+          "chestCm": 118
+        },
+        {
+          "size": "3XL",
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "lengthCm": 80.5,
+          "chestCm": 124
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "category": "quan-dai",
+      "name": "Bảng size quần dài",
+      "items": [
+        {
+          "size": "S",
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "lengthCm": 100.5,
+          "hipCm": 100
+        },
+        {
+          "size": "M",
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "lengthCm": 101.5,
+          "hipCm": 104
+        },
+        {
+          "size": "L",
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "lengthCm": 102.5,
+          "hipCm": 108
+        },
+        {
+          "size": "XL",
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "lengthCm": 103.5,
+          "hipCm": 112
+        },
+        {
+          "size": "2XL",
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "lengthCm": 104.5,
+          "hipCm": 116
+        },
+        {
+          "size": "3XL",
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "lengthCm": 105.5,
+          "hipCm": 120
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "category": "ao-khoac",
+      "name": "Bảng size áo khoác",
+      "items": [
+        {
+          "size": "S",
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "lengthCm": 65,
+          "chestCm": 102
+        },
+        {
+          "size": "M",
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "lengthCm": 67,
+          "chestCm": 106
+        },
+        {
+          "size": "L",
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "lengthCm": 69,
+          "chestCm": 110
+        },
+        {
+          "size": "XL",
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "lengthCm": 70,
+          "chestCm": 114
+        },
+        {
+          "size": "2XL",
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "lengthCm": 72,
+          "chestCm": 118
+        },
+        {
+          "size": "3XL",
+          "heightMinCm": 182,
+          "heightMaxCm": 189,
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "lengthCm": 74,
+          "chestCm": 122
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "category": "ao-polo",
+      "name": "Bảng size áo polo",
+      "items": [
+        {
+          "size": "S",
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "lengthCm": 66,
+          "chestCm": 96
+        },
+        {
+          "size": "M",
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "lengthCm": 68,
+          "chestCm": 100
+        },
+        {
+          "size": "L",
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "lengthCm": 70,
+          "chestCm": 104
+        },
+        {
+          "size": "XL",
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "lengthCm": 72,
+          "chestCm": 108
+        },
+        {
+          "size": "2XL",
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "lengthCm": 74,
+          "chestCm": 112
+        },
+        {
+          "size": "3XL",
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "lengthCm": 76,
+          "chestCm": 116
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "category": "ao-ni-hoodie",
+      "name": "Bảng size áo nỉ & hoodie",
+      "items": [
+        {
+          "size": "S",
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "lengthCm": 68,
+          "chestCm": 102
+        },
+        {
+          "size": "M",
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "lengthCm": 70,
+          "chestCm": 106
+        },
+        {
+          "size": "L",
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "lengthCm": 72,
+          "chestCm": 110
+        },
+        {
+          "size": "XL",
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "lengthCm": 74,
+          "chestCm": 114
+        },
+        {
+          "size": "2XL",
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "lengthCm": 76,
+          "chestCm": 118
+        },
+        {
+          "size": "3XL",
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "lengthCm": 78,
+          "chestCm": 122
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "category": "quan-jean",
+      "name": "Bảng size quần jean",
+      "items": [
+        {
+          "size": "S",
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "lengthCm": 97,
+          "hipCm": 101,
+          "waistCm": 77
+        },
+        {
+          "size": "M",
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "lengthCm": 98,
+          "hipCm": 105,
+          "waistCm": 80
+        },
+        {
+          "size": "L",
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "lengthCm": 99,
+          "hipCm": 109,
+          "waistCm": 83
+        },
+        {
+          "size": "XL",
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "lengthCm": 100,
+          "hipCm": 113,
+          "waistCm": 86
+        },
+        {
+          "size": "2XL",
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "lengthCm": 101,
+          "hipCm": 117,
+          "waistCm": 89
+        },
+        {
+          "size": "3XL",
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "lengthCm": 102,
+          "hipCm": 121,
+          "waistCm": 92
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "category": "quan-short",
+      "name": "Bảng size quần short",
+      "items": [
+        {
+          "size": "S",
+          "weightMinKg": 48,
+          "weightMaxKg": 55,
+          "heightMinCm": 155,
+          "heightMaxCm": 160,
+          "lengthCm": 41.5,
+          "hipCm": 98
+        },
+        {
+          "size": "M",
+          "weightMinKg": 55,
+          "weightMaxKg": 62,
+          "heightMinCm": 160,
+          "heightMaxCm": 165,
+          "lengthCm": 42.5,
+          "hipCm": 102
+        },
+        {
+          "size": "L",
+          "weightMinKg": 62,
+          "weightMaxKg": 69,
+          "heightMinCm": 165,
+          "heightMaxCm": 172,
+          "lengthCm": 43.5,
+          "hipCm": 106
+        },
+        {
+          "size": "XL",
+          "weightMinKg": 69,
+          "weightMaxKg": 76,
+          "heightMinCm": 172,
+          "heightMaxCm": 177,
+          "lengthCm": 44.5,
+          "hipCm": 110
+        },
+        {
+          "size": "2XL",
+          "weightMinKg": 76,
+          "weightMaxKg": 85,
+          "heightMinCm": 177,
+          "heightMaxCm": 183,
+          "lengthCm": 45,
+          "hipCm": 114
+        },
+        {
+          "size": "3XL",
+          "weightMinKg": 85,
+          "weightMaxKg": 90,
+          "heightMinCm": 183,
+          "heightMaxCm": 189,
+          "lengthCm": 46.5,
+          "hipCm": 118
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "code": "AT01",
+      "slug": "ao-thun-cotton-compact-co-tron",
+      "category": "ao-thun",
+      "name": "Áo thun Cotton Compact cổ tròn",
+      "description": "Áo thun cổ tròn dệt từ sợi cotton compact mịn, ít xù lông và giữ dáng sau nhiều lần giặt. Phom vừa, dễ phối với quần jean hoặc short.",
+      "material": "cotton",
+      "materialDetail": "Cotton Compact 100%",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 233000,
+      "compareAtPrice": 259000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/at01-trang-1.jpg",
+            "/images/seed-catalog/at01-trang-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/at01-den-1.jpg",
+            "/images/seed-catalog/at01-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/at01-xam-1.jpg",
+            "/images/seed-catalog/at01-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-01T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 2,
+      "code": "AT02",
+      "slug": "ao-thun-cotton-day-220gsm",
+      "category": "ao-thun",
+      "name": "Áo thun Cotton dày 220GSM",
+      "description": "Áo thun vải cotton dày dặn 220GSM, đứng phom và không lộ khi mặc màu sáng. Phù hợp mặc riêng hoặc làm lớp trong áo khoác.",
+      "material": "cotton",
+      "materialDetail": "Cotton 100%, định lượng 220GSM",
+      "occasions": [
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 151000,
+      "compareAtPrice": 189000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nau",
+          "images": [
+            "/images/seed-catalog/at02-nau-1.jpg",
+            "/images/seed-catalog/at02-nau-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/at02-xam-dam-1.jpg",
+            "/images/seed-catalog/at02-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "hong",
+          "images": [
+            "/images/seed-catalog/at02-hong-1.jpg",
+            "/images/seed-catalog/at02-hong-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-30T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 3,
+      "code": "AT03",
+      "slug": "ao-thun-the-thao-det-jacquard",
+      "category": "ao-thun",
+      "name": "Áo thun thể thao dệt Jacquard",
+      "description": "Áo thun thể thao dệt Jacquard liền mảnh, bề mặt thoáng khí ở vùng lưng và nách. Co giãn tốt cho chạy bộ và tập gym.",
+      "material": "synthetic",
+      "materialDetail": "Polyester dệt Jacquard không đường may",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 349000,
+      "compareAtPrice": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/at03-xanh-duong-1.jpg",
+            "/images/seed-catalog/at03-xanh-duong-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/at03-den-1.jpg",
+            "/images/seed-catalog/at03-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/at03-xam-1.jpg",
+            "/images/seed-catalog/at03-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-29T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 4,
+      "code": "AT04",
+      "slug": "ao-thun-the-thao-essentials",
+      "category": "ao-thun",
+      "name": "Áo thun thể thao Essentials",
+      "description": "Áo thun thể thao vải nhẹ, thoát ẩm nhanh, phù hợp các môn vợt và vận động ngoài trời. Đường may phẳng hạn chế cọ xát.",
+      "material": "synthetic",
+      "materialDetail": "Polyester thoát ẩm nhanh",
+      "occasions": [
+        "sport",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 207000,
+      "compareAtPrice": 259000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/at04-xanh-navy-1.jpg",
+            "/images/seed-catalog/at04-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/at04-den-1.jpg",
+            "/images/seed-catalog/at04-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/at04-trang-1.jpg",
+            "/images/seed-catalog/at04-trang-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-28T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 5,
+      "code": "AT05",
+      "slug": "ao-thun-dai-tay-active-slim",
+      "category": "ao-thun",
+      "name": "Áo thun dài tay Active Slim",
+      "description": "Áo thun dài tay phom ôm vừa, vải co giãn bốn chiều giữ ấm nhẹ khi trời se lạnh. Mặc tập luyện hoặc làm lớp lót trong.",
+      "material": "synthetic",
+      "materialDetail": "Polyester pha Spandex",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 239000,
+      "compareAtPrice": 299000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/at05-xanh-navy-1.jpg",
+            "/images/seed-catalog/at05-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/at05-den-1.jpg",
+            "/images/seed-catalog/at05-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-27T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 6,
+      "code": "PL01",
+      "slug": "ao-polo-pique-cotton",
+      "category": "ao-polo",
+      "name": "Áo polo Pique Cotton",
+      "description": "Áo polo vải cotton pique dệt mắt chim, thấm hút tốt và đứng cổ. Lựa chọn lịch sự cho đi làm lẫn cuối tuần.",
+      "material": "cotton",
+      "materialDetail": "Cotton Pique 100%",
+      "occasions": [
+        "work",
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 239000,
+      "compareAtPrice": 299000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/pl01-xam-dam-1.jpg",
+            "/images/seed-catalog/pl01-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "nau-dam",
+          "images": [
+            "/images/seed-catalog/pl01-nau-dam-1.jpg",
+            "/images/seed-catalog/pl01-nau-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/pl01-xanh-navy-1.jpg",
+            "/images/seed-catalog/pl01-xanh-navy-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-26T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 7,
+      "code": "PL02",
+      "slug": "ao-polo-aircool-thoang-mat",
+      "category": "ao-polo",
+      "name": "Áo polo Aircool thoáng mát",
+      "description": "Áo polo vải sợi làm mát, mềm và nhẹ hơn polo cotton thông thường. Cổ dệt bo giữ phom, ít nhăn khi ngồi lâu.",
+      "material": "synthetic",
+      "materialDetail": "Sợi Aircool pha Spandex",
+      "occasions": [
+        "work",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 359000,
+      "compareAtPrice": 399000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/seed-catalog/pl02-be-1.jpg",
+            "/images/seed-catalog/pl02-be-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/pl02-den-1.jpg",
+            "/images/seed-catalog/pl02-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/pl02-trang-1.jpg",
+            "/images/seed-catalog/pl02-trang-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-25T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 8,
+      "code": "PL03",
+      "slug": "ao-polo-the-thao-quick-dry",
+      "category": "ao-polo",
+      "name": "Áo polo thể thao Quick Dry",
+      "description": "Áo polo thể thao vải khô nhanh, nhẹ và thoáng, phù hợp chơi golf, tennis hoặc đi dã ngoại.",
+      "material": "synthetic",
+      "materialDetail": "Polyester khô nhanh",
+      "occasions": [
+        "sport",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 269000,
+      "compareAtPrice": 299000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/pl03-xam-1.jpg",
+            "/images/seed-catalog/pl03-xam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-nhat",
+          "images": [
+            "/images/seed-catalog/pl03-xam-nhat-1.jpg",
+            "/images/seed-catalog/pl03-xam-nhat-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/pl03-xanh-navy-1.jpg",
+            "/images/seed-catalog/pl03-xanh-navy-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-24T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 9,
+      "code": "PL04",
+      "slug": "ao-polo-dai-tay-active",
+      "category": "ao-polo",
+      "name": "Áo polo dài tay Active",
+      "description": "Áo polo dài tay co giãn, che nắng cánh tay khi vận động ngoài trời và vẫn đủ lịch sự cho môi trường công sở.",
+      "material": "synthetic",
+      "materialDetail": "Polyester pha Spandex",
+      "occasions": [
+        "sport",
+        "work"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 341000,
+      "compareAtPrice": 379000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/pl04-trang-1.jpg",
+            "/images/seed-catalog/pl04-trang-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/pl04-den-1.jpg",
+            "/images/seed-catalog/pl04-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/pl04-xanh-duong-1.jpg",
+            "/images/seed-catalog/pl04-xanh-duong-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-23T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 10,
+      "code": "PL05",
+      "slug": "ao-polo-cotton-linen",
+      "category": "ao-polo",
+      "name": "Áo polo Cotton Linen",
+      "description": "Áo polo pha linen bề mặt mộc, mát và thấm hút tốt cho ngày nóng. Phom thoải mái, hợp đi biển hoặc dạo phố.",
+      "material": "linen",
+      "materialDetail": "Cotton pha Linen",
+      "occasions": [
+        "casual",
+        "daily"
+      ],
+      "care": "Giặt tay hoặc chế độ nhẹ; ủi khi vải còn hơi ẩm, phơi nơi thoáng mát.",
+      "price": 319000,
+      "compareAtPrice": 399000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "cam",
+          "images": [
+            "/images/seed-catalog/pl05-cam-1.jpg",
+            "/images/seed-catalog/pl05-cam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-la",
+          "images": [
+            "/images/seed-catalog/pl05-xanh-la-1.jpg",
+            "/images/seed-catalog/pl05-xanh-la-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-22T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 11,
+      "code": "SM01",
+      "slug": "ao-so-mi-dai-tay-cotton-essentials",
+      "category": "ao-so-mi",
+      "name": "Áo sơ mi dài tay Cotton Essentials",
+      "description": "Sơ mi dài tay cotton mềm, phom vừa vặn, có thể sơ vin hoặc mặc ngoài. Món cơ bản cho tủ đồ công sở.",
+      "material": "cotton",
+      "materialDetail": "Cotton 100%",
+      "occasions": [
+        "work",
+        "daily"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 359000,
+      "compareAtPrice": 399000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/sm01-xanh-navy-1.jpg",
+            "/images/seed-catalog/sm01-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/sm01-xanh-duong-1.jpg",
+            "/images/seed-catalog/sm01-xanh-duong-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/sm01-trang-1.jpg",
+            "/images/seed-catalog/sm01-trang-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-21T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 12,
+      "code": "SM02",
+      "slug": "ao-so-mi-oxford-dai-tay",
+      "category": "ao-so-mi",
+      "name": "Áo sơ mi Oxford dài tay",
+      "description": "Sơ mi vải Oxford dệt nổi, dày vừa và bền màu. Cổ button-down gọn gàng, mặc cùng quần kaki hoặc jean đều hợp.",
+      "material": "cotton",
+      "materialDetail": "Cotton Oxford",
+      "occasions": [
+        "work",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 599000,
+      "compareAtPrice": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/sm02-xanh-navy-1.jpg",
+            "/images/seed-catalog/sm02-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/sm02-trang-1.jpg",
+            "/images/seed-catalog/sm02-trang-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-20T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 13,
+      "code": "SM03",
+      "slug": "ao-so-mi-co-tau-poplin",
+      "category": "ao-so-mi",
+      "name": "Áo sơ mi cổ tàu Poplin",
+      "description": "Sơ mi cổ tàu vải poplin mịn, nhẹ và thoáng. Kiểu cổ trụ tạo nét trẻ trung, thoải mái hơn sơ mi cổ đức.",
+      "material": "cotton",
+      "materialDetail": "Cotton Poplin",
+      "occasions": [
+        "casual",
+        "work"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 449000,
+      "compareAtPrice": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/sm03-xanh-navy-1.jpg",
+            "/images/seed-catalog/sm03-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/seed-catalog/sm03-be-1.jpg",
+            "/images/seed-catalog/sm03-be-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-19T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 14,
+      "code": "SM04",
+      "slug": "ao-so-mi-poplin-chong-nhan",
+      "category": "ao-so-mi",
+      "name": "Áo sơ mi Poplin chống nhăn",
+      "description": "Sơ mi poplin được xử lý chống nhăn và trượt nước nhẹ, giữ vẻ chỉn chu suốt ngày làm việc mà không cần ủi nhiều.",
+      "material": "cotton",
+      "materialDetail": "Cotton Poplin xử lý chống nhăn",
+      "occasions": [
+        "work"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 479000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/sm04-xanh-duong-1.jpg",
+            "/images/seed-catalog/sm04-xanh-duong-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/sm04-den-1.jpg",
+            "/images/seed-catalog/sm04-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-18T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 15,
+      "code": "SM05",
+      "slug": "ao-so-mi-dobby-dai-tay",
+      "category": "ao-so-mi",
+      "name": "Áo sơ mi Dobby dài tay",
+      "description": "Sơ mi vải dobby có vân dệt chìm tinh tế, thoáng mát và ít nhăn. Phù hợp họp, gặp khách hoặc dự tiệc nhẹ.",
+      "material": "cotton",
+      "materialDetail": "Cotton Dobby",
+      "occasions": [
+        "work",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 479000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/sm05-xanh-duong-1.jpg",
+            "/images/seed-catalog/sm05-xanh-duong-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/sm05-trang-1.jpg",
+            "/images/seed-catalog/sm05-trang-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-17T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 16,
+      "code": "HD01",
+      "slug": "ao-hoodie-ni-all-day",
+      "category": "ao-ni-hoodie",
+      "name": "Áo hoodie nỉ All-day",
+      "description": "Hoodie nỉ bông mặt trong mềm, giữ ấm vừa đủ cho thời tiết se lạnh. Mũ hai lớp đứng dáng, túi kangaroo tiện dụng.",
+      "material": "wool",
+      "materialDetail": "Nỉ bông Cotton pha Polyester",
+      "occasions": [
+        "daily",
+        "casual",
+        "outdoor"
+      ],
+      "care": "Giặt lộn trái chế độ nhẹ, không vắt mạnh; phơi ngang trong bóng râm, không sấy.",
+      "price": 497000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "do",
+          "images": [
+            "/images/seed-catalog/hd01-do-1.jpg",
+            "/images/seed-catalog/hd01-do-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/hd01-xanh-navy-1.jpg",
+            "/images/seed-catalog/hd01-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/hd01-den-1.jpg",
+            "/images/seed-catalog/hd01-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-16T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 17,
+      "code": "HD02",
+      "slug": "ao-ni-sweatshirt-co-tron",
+      "category": "ao-ni-hoodie",
+      "name": "Áo nỉ sweatshirt cổ tròn",
+      "description": "Áo nỉ cổ tròn phom suông, bo tay và gấu dệt chắc chắn. Dễ phối với áo sơ mi bên trong hoặc mặc riêng.",
+      "material": "wool",
+      "materialDetail": "Nỉ bông Cotton pha Polyester",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt lộn trái chế độ nhẹ, không vắt mạnh; phơi ngang trong bóng râm, không sấy.",
+      "price": 369000,
+      "compareAtPrice": 499000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/hd02-den-1.jpg",
+            "/images/seed-catalog/hd02-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-catalog/hd02-trang-1.jpg",
+            "/images/seed-catalog/hd02-trang-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/hd02-xanh-navy-1.jpg",
+            "/images/seed-catalog/hd02-xanh-navy-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-15T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 18,
+      "code": "HD03",
+      "slug": "ao-hoodie-chong-nang-upf50",
+      "category": "ao-ni-hoodie",
+      "name": "Áo hoodie chống nắng UPF50",
+      "description": "Hoodie vải mỏng khô nhanh, chống tia UV chỉ số UPF50. Mũ trùm ôm đầu và tay áo dài che nắng khi chạy bộ hoặc đi phượt.",
+      "material": "synthetic",
+      "materialDetail": "Polyester khô nhanh, chống tia UV (UPF50)",
+      "occasions": [
+        "outdoor",
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 399000,
+      "compareAtPrice": null,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/hd03-xam-1.jpg",
+            "/images/seed-catalog/hd03-xam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/hd03-xanh-duong-1.jpg",
+            "/images/seed-catalog/hd03-xanh-duong-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-14T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 19,
+      "code": "HD05",
+      "slug": "ao-ni-the-thao-vital",
+      "category": "ao-ni-hoodie",
+      "name": "Áo nỉ thể thao Vital",
+      "description": "Áo nỉ thể thao co giãn, giữ ấm khi khởi động và đi lại trước giờ tập. Phom gọn, cử động thoải mái.",
+      "material": "wool",
+      "materialDetail": "Nỉ Polyester pha Spandex",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt lộn trái chế độ nhẹ, không vắt mạnh; phơi ngang trong bóng râm, không sấy.",
+      "price": 449000,
+      "compareAtPrice": 499000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/hd05-den-1.jpg",
+            "/images/seed-catalog/hd05-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/hd05-xam-1.jpg",
+            "/images/seed-catalog/hd05-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-13T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 20,
+      "code": "AK01",
+      "slug": "ao-khoac-co-mu-truot-nuoc",
+      "category": "ao-khoac",
+      "name": "Áo khoác có mũ trượt nước",
+      "description": "Áo khoác nhẹ có mũ, bề mặt trượt nước và chống tia UV. Gấp gọn bỏ balo, tiện mang theo khi đi xe máy.",
+      "material": "synthetic",
+      "materialDetail": "Polyester phủ trượt nước, chống UV",
+      "occasions": [
+        "outdoor",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 429000,
+      "compareAtPrice": 499000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-reu",
+          "images": [
+            "/images/seed-catalog/ak01-xanh-reu-1.jpg",
+            "/images/seed-catalog/ak01-xanh-reu-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/ak01-xanh-navy-1.jpg",
+            "/images/seed-catalog/ak01-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/ak01-xam-1.jpg",
+            "/images/seed-catalog/ak01-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-12T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 21,
+      "code": "AK02",
+      "slug": "ao-khoac-hai-lop-bondtech",
+      "category": "ao-khoac",
+      "name": "Áo khoác hai lớp Bondtech",
+      "description": "Áo khoác hai lớp ép liền, cản gió tốt và giữ phom đứng. Thiết kế tối giản dễ mặc cùng áo thun hoặc sơ mi.",
+      "material": "synthetic",
+      "materialDetail": "Hai lớp vải ép Bondtech",
+      "occasions": [
+        "outdoor",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 639000,
+      "compareAtPrice": 799000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/ak02-den-1.jpg",
+            "/images/seed-catalog/ak02-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/ak02-xanh-navy-1.jpg",
+            "/images/seed-catalog/ak02-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/ak02-xanh-duong-1.jpg",
+            "/images/seed-catalog/ak02-xanh-duong-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-11T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 22,
+      "code": "AK03",
+      "slug": "ao-phao-nhe-co-mu",
+      "category": "ao-khoac",
+      "name": "Áo phao nhẹ có mũ",
+      "description": "Áo phao siêu nhẹ có mũ, giữ nhiệt tốt mà không cồng kềnh. Phù hợp mùa đông miền Bắc hoặc du lịch vùng lạnh.",
+      "material": "synthetic",
+      "materialDetail": "Vỏ Nylon, ruột bông tổng hợp",
+      "occasions": [
+        "outdoor"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 683000,
+      "compareAtPrice": 899000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/ak03-den-1.jpg",
+            "/images/seed-catalog/ak03-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/ak03-xam-dam-1.jpg",
+            "/images/seed-catalog/ak03-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/ak03-xanh-navy-1.jpg",
+            "/images/seed-catalog/ak03-xanh-navy-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-10T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 23,
+      "code": "AK04",
+      "slug": "ao-khoac-gio-ripstop",
+      "category": "ao-khoac",
+      "name": "Áo khoác gió Ripstop",
+      "description": "Áo khoác gió vải ripstop chống xé, nhẹ và cản gió. Phù hợp chạy bộ sáng sớm, leo núi hoặc đạp xe.",
+      "material": "synthetic",
+      "materialDetail": "Nylon Ripstop",
+      "occasions": [
+        "outdoor",
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 539000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/ak04-xam-1.jpg",
+            "/images/seed-catalog/ak04-xam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "cam",
+          "images": [
+            "/images/seed-catalog/ak04-cam-1.jpg",
+            "/images/seed-catalog/ak04-cam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/seed-catalog/ak04-xanh-duong-1.jpg",
+            "/images/seed-catalog/ak04-xanh-duong-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-09T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 24,
+      "code": "AK05",
+      "slug": "ao-khoac-chong-nang-upf50",
+      "category": "ao-khoac",
+      "name": "Áo khoác chống nắng UPF50",
+      "description": "Áo khoác chống nắng chỉ số UPF50, mỏng nhẹ và thoáng khí. Tay áo dài có xỏ ngón che kín mu bàn tay.",
+      "material": "synthetic",
+      "materialDetail": "Polyester chống tia UV (UPF50)",
+      "occasions": [
+        "outdoor",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 479000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/ak05-den-1.jpg",
+            "/images/seed-catalog/ak05-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/ak05-xanh-navy-1.jpg",
+            "/images/seed-catalog/ak05-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/ak05-xam-1.jpg",
+            "/images/seed-catalog/ak05-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-08T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 25,
+      "code": "QD01",
+      "slug": "quan-kaki-co-gian",
+      "category": "quan-dai",
+      "name": "Quần kaki co giãn",
+      "description": "Quần kaki co giãn nhẹ, phom slim vừa vặn, ít nhăn khi ngồi lâu. Lựa chọn an toàn cho công sở và đi học.",
+      "material": "kaki",
+      "materialDetail": "Kaki pha Spandex",
+      "occasions": [
+        "work",
+        "daily"
+      ],
+      "care": "Giặt máy ở 30°C, lộn trái; ủi nhiệt vừa, không tẩy.",
+      "price": 449000,
+      "compareAtPrice": 499000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qd01-xam-dam-1.jpg",
+            "/images/seed-catalog/qd01-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-nhat",
+          "images": [
+            "/images/seed-catalog/qd01-xam-nhat-1.jpg",
+            "/images/seed-catalog/qd01-xam-nhat-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qd01-den-1.jpg",
+            "/images/seed-catalog/qd01-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-07T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 26,
+      "code": "QD02",
+      "slug": "quan-dai-techcomfort",
+      "category": "quan-dai",
+      "name": "Quần dài TechComfort",
+      "description": "Quần dài vải kỹ thuật mềm, co giãn bốn chiều và nhanh khô. Cạp có chun ẩn hai bên giúp vận động thoải mái.",
+      "material": "synthetic",
+      "materialDetail": "Polyester pha Spandex",
+      "occasions": [
+        "work",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 359000,
+      "compareAtPrice": 449000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qd02-den-1.jpg",
+            "/images/seed-catalog/qd02-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/qd02-xanh-navy-1.jpg",
+            "/images/seed-catalog/qd02-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/qd02-xam-1.jpg",
+            "/images/seed-catalog/qd02-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-06T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 27,
+      "code": "QD03",
+      "slug": "quan-dai-cotton-feel",
+      "category": "quan-dai",
+      "name": "Quần dài Cotton Feel",
+      "description": "Quần dài cạp chun bề mặt như cotton, mềm và mát. Mặc ở nhà, đi dạo hoặc đi du lịch đều thoải mái.",
+      "material": "cotton",
+      "materialDetail": "Cotton pha Polyester",
+      "occasions": [
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 233000,
+      "compareAtPrice": 259000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qd03-den-1.jpg",
+            "/images/seed-catalog/qd03-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qd03-xam-dam-1.jpg",
+            "/images/seed-catalog/qd03-xam-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-05T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 28,
+      "code": "QD04",
+      "slug": "quan-jogger-the-thao",
+      "category": "quan-dai",
+      "name": "Quần jogger thể thao",
+      "description": "Quần jogger bo gấu, vải co giãn và thấm hút mồ hôi nhanh. Phù hợp tập gym, chạy bộ hoặc mặc thường ngày.",
+      "material": "synthetic",
+      "materialDetail": "Polyester thấm hút nhanh",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 263000,
+      "compareAtPrice": 329000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qd04-den-1.jpg",
+            "/images/seed-catalog/qd04-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qd04-xam-dam-1.jpg",
+            "/images/seed-catalog/qd04-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-la-dam",
+          "images": [
+            "/images/seed-catalog/qd04-xanh-la-dam-1.jpg",
+            "/images/seed-catalog/qd04-xanh-la-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-04T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 29,
+      "code": "QD05",
+      "slug": "quan-dai-outdoor-flex",
+      "category": "quan-dai",
+      "name": "Quần dài Outdoor Flex",
+      "description": "Quần dài dã ngoại vải nylon co giãn, bền và trượt nước nhẹ. Nhiều túi tiện dụng cho chuyến đi trekking.",
+      "material": "synthetic",
+      "materialDetail": "Nylon pha Spandex",
+      "occasions": [
+        "outdoor",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 479000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qd05-den-1.jpg",
+            "/images/seed-catalog/qd05-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/qd05-xanh-navy-1.jpg",
+            "/images/seed-catalog/qd05-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qd05-xam-dam-1.jpg",
+            "/images/seed-catalog/qd05-xam-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-03T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 30,
+      "code": "QJ01",
+      "slug": "quan-jean-ong-dung-basic",
+      "category": "quan-jean",
+      "name": "Quần jean ống đứng Basic",
+      "description": "Quần jean ống đứng phom regular, denim co giãn nhẹ dễ mặc. Kiểu dáng cơ bản phối được với hầu hết áo trong tủ đồ.",
+      "material": "denim",
+      "materialDetail": "Denim Cotton pha Spandex",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt lộn trái với nước lạnh, hạn chế giặt máy; không tẩy, phơi trong bóng râm để giữ màu.",
+      "price": 492000,
+      "compareAtPrice": 549000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-jean-nhat",
+          "images": [
+            "/images/seed-catalog/qj01-xanh-jean-nhat-1.jpg",
+            "/images/seed-catalog/qj01-xanh-jean-nhat-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-jean-dam",
+          "images": [
+            "/images/seed-catalog/qj01-xanh-jean-dam-1.jpg",
+            "/images/seed-catalog/qj01-xanh-jean-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qj01-den-1.jpg",
+            "/images/seed-catalog/qj01-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-02T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 31,
+      "code": "QJ02",
+      "slug": "quan-jean-slim-fit-basic",
+      "category": "quan-jean",
+      "name": "Quần jean Slim fit Basic",
+      "description": "Quần jean phom slim ôm vừa từ đùi xuống gấu, tôn dáng nhưng không bó. Màu wash nhẹ, dễ phối giày sneaker.",
+      "material": "denim",
+      "materialDetail": "Denim Cotton pha Spandex",
+      "occasions": [
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt lộn trái với nước lạnh, hạn chế giặt máy; không tẩy, phơi trong bóng râm để giữ màu.",
+      "price": 490000,
+      "compareAtPrice": 549000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qj02-den-1.jpg",
+            "/images/seed-catalog/qj02-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-jean-dam",
+          "images": [
+            "/images/seed-catalog/qj02-xanh-jean-dam-1.jpg",
+            "/images/seed-catalog/qj02-xanh-jean-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-11-01T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 32,
+      "code": "QJ03",
+      "slug": "quan-jean-sieu-nhe-ong-dung",
+      "category": "quan-jean",
+      "name": "Quần jean siêu nhẹ ống đứng",
+      "description": "Quần jean ống đứng dệt mỏng nhẹ, thoáng hơn jean thông thường, hợp thời tiết nóng ẩm.",
+      "material": "denim",
+      "materialDetail": "Denim mỏng nhẹ",
+      "occasions": [
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt lộn trái với nước lạnh, hạn chế giặt máy; không tẩy, phơi trong bóng râm để giữ màu.",
+      "price": 494000,
+      "compareAtPrice": 549000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-jean-nhat",
+          "images": [
+            "/images/seed-catalog/qj03-xanh-jean-nhat-1.jpg",
+            "/images/seed-catalog/qj03-xanh-jean-nhat-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-31T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 33,
+      "code": "QJ04",
+      "slug": "quan-jean-straight-wash-co-dien",
+      "category": "quan-jean",
+      "name": "Quần jean Straight wash cổ điển",
+      "description": "Quần jean ống đứng màu wash cổ điển, denim cotton dày dặn, càng mặc càng lên màu đẹp.",
+      "material": "denim",
+      "materialDetail": "Denim 100% Cotton",
+      "occasions": [
+        "casual",
+        "daily"
+      ],
+      "care": "Giặt lộn trái với nước lạnh, hạn chế giặt máy; không tẩy, phơi trong bóng râm để giữ màu.",
+      "price": 539000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "vang",
+          "images": [
+            "/images/seed-catalog/qj04-vang-1.jpg",
+            "/images/seed-catalog/qj04-vang-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-jean-nhat",
+          "images": [
+            "/images/seed-catalog/qj04-xanh-jean-nhat-1.jpg",
+            "/images/seed-catalog/qj04-xanh-jean-nhat-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-jean-dam",
+          "images": [
+            "/images/seed-catalog/qj04-xanh-jean-dam-1.jpg",
+            "/images/seed-catalog/qj04-xanh-jean-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-30T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 34,
+      "code": "QJ05",
+      "slug": "quan-jean-og-slim",
+      "category": "quan-jean",
+      "name": "Quần jean OG Slim",
+      "description": "Quần jean phom slim cổ điển, ống côn nhẹ ở gấu. Denim cotton đứng phom, phù hợp phong cách phố.",
+      "material": "denim",
+      "materialDetail": "Denim 100% Cotton",
+      "occasions": [
+        "casual"
+      ],
+      "care": "Giặt lộn trái với nước lạnh, hạn chế giặt máy; không tẩy, phơi trong bóng râm để giữ màu.",
+      "price": 539000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-jean-dam",
+          "images": [
+            "/images/seed-catalog/qj05-xanh-jean-dam-1.jpg",
+            "/images/seed-catalog/qj05-xanh-jean-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-jean-nhat",
+          "images": [
+            "/images/seed-catalog/qj05-xanh-jean-nhat-1.jpg",
+            "/images/seed-catalog/qj05-xanh-jean-nhat-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-29T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 35,
+      "code": "QS01",
+      "slug": "quan-short-kaki",
+      "category": "quan-short",
+      "name": "Quần short kaki",
+      "description": "Quần short kaki dài trên gối, vải co giãn nhẹ và mát. Mặc đi biển, đi cà phê hay dạo phố đều gọn gàng.",
+      "material": "kaki",
+      "materialDetail": "Kaki pha Spandex",
+      "occasions": [
+        "casual",
+        "daily"
+      ],
+      "care": "Giặt máy ở 30°C, lộn trái; ủi nhiệt vừa, không tẩy.",
+      "price": 399000,
+      "compareAtPrice": 449000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/seed-catalog/qs01-be-1.jpg",
+            "/images/seed-catalog/qs01-be-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qs01-den-1.jpg",
+            "/images/seed-catalog/qs01-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qs01-xam-dam-1.jpg",
+            "/images/seed-catalog/qs01-xam-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-28T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 36,
+      "code": "QS02",
+      "slug": "quan-short-the-thao-7-inch",
+      "category": "quan-short",
+      "name": "Quần short thể thao 7 inch",
+      "description": "Quần short thể thao dài 7 inch đa năng, vải thoáng và khô nhanh. Có túi khoá kéo giữ điện thoại khi tập.",
+      "material": "synthetic",
+      "materialDetail": "Polyester thoáng khí",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 179000,
+      "compareAtPrice": 198000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qs02-den-1.jpg",
+            "/images/seed-catalog/qs02-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/seed-catalog/qs02-be-1.jpg",
+            "/images/seed-catalog/qs02-be-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qs02-xam-dam-1.jpg",
+            "/images/seed-catalog/qs02-xam-dam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-27T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 37,
+      "code": "QS03",
+      "slug": "quan-short-chay-bo-swift",
+      "category": "quan-short",
+      "name": "Quần short chạy bộ Swift",
+      "description": "Quần short chạy bộ siêu nhẹ, xẻ tà hai bên giúp sải chân thoải mái. Lưng thun có dây rút điều chỉnh.",
+      "material": "synthetic",
+      "materialDetail": "Polyester siêu nhẹ",
+      "occasions": [
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 331000,
+      "compareAtPrice": 349000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-nhat",
+          "images": [
+            "/images/seed-catalog/qs03-xam-nhat-1.jpg",
+            "/images/seed-catalog/qs03-xam-nhat-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/qs03-xanh-navy-1.jpg",
+            "/images/seed-catalog/qs03-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qs03-den-1.jpg",
+            "/images/seed-catalog/qs03-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-26T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 38,
+      "code": "QS04",
+      "slug": "quan-short-6-inch-co-gian",
+      "category": "quan-short",
+      "name": "Quần short 6 inch co giãn",
+      "description": "Quần short 6 inch cạp chun bản lớn siêu co giãn, ôm vừa vòng eo. Hợp tập luyện và mặc ở nhà.",
+      "material": "synthetic",
+      "materialDetail": "Polyester pha Spandex",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 191000,
+      "compareAtPrice": 239000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qs04-den-1.jpg",
+            "/images/seed-catalog/qs04-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/qs04-xam-dam-1.jpg",
+            "/images/seed-catalog/qs04-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-nhat",
+          "images": [
+            "/images/seed-catalog/qs04-xam-nhat-1.jpg",
+            "/images/seed-catalog/qs04-xam-nhat-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-25T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 39,
+      "code": "QS05",
+      "slug": "quan-short-tap-gym-2-lop",
+      "category": "quan-short",
+      "name": "Quần short tập gym 2 lớp",
+      "description": "Quần short hai lớp với lớp trong ôm giữ cơ, lớp ngoài rộng thoáng. Phù hợp tập nặng và các bài chạy nhảy.",
+      "material": "synthetic",
+      "materialDetail": "Polyester, lớp trong co giãn",
+      "occasions": [
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 319000,
+      "compareAtPrice": 399000,
+      "sizes": [
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/qs05-den-1.jpg",
+            "/images/seed-catalog/qs05-den-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-reu",
+          "images": [
+            "/images/seed-catalog/qs05-xanh-reu-1.jpg",
+            "/images/seed-catalog/qs05-xanh-reu-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/qs05-xanh-navy-1.jpg",
+            "/images/seed-catalog/qs05-xanh-navy-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-24T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 40,
+      "code": "NON01",
+      "slug": "non-luoi-trai-vai-du-thoang-khi",
+      "category": "non",
+      "name": "Nón lưỡi trai vải dù thoáng khí",
+      "description": "Nón lưỡi trai vải dù siêu nhẹ, trượt nước và có lỗ thoáng khí. Lưỡi phối da tạo điểm nhấn.",
+      "material": "synthetic",
+      "materialDetail": "Vải dù siêu nhẹ, lưỡi phối da",
+      "occasions": [
+        "outdoor",
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 235000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/non-15438727119145-0.jpg",
+            "/images/seed-accessories/non-15438727119145-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-23T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 41,
+      "code": "NON02",
+      "slug": "non-luoi-trai-kaki-cotton",
+      "category": "non",
+      "name": "Nón lưỡi trai kaki cotton",
+      "description": "Nón lưỡi trai vải kaki cotton đứng phom, khoá kim loại điều chỉnh vòng đầu. Dễ phối với trang phục hằng ngày.",
+      "material": "cotton",
+      "materialDetail": "Kaki cotton",
+      "occasions": [
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 139000,
+      "compareAtPrice": 169000,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nau-dam",
+          "images": [
+            "/images/seed-accessories/non-15438676656425-0.jpg",
+            "/images/seed-accessories/non-15438676656425-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-accessories/non-15438669578537-0.jpg",
+            "/images/seed-accessories/non-15438669578537-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/seed-accessories/non-15438662926633-0.jpg",
+            "/images/seed-accessories/non-15438662926633-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-22T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 42,
+      "code": "NON03",
+      "slug": "mu-luoi-trai-the-thao-form-cung",
+      "category": "non",
+      "name": "Mũ lưỡi trai thể thao form cứng",
+      "description": "Mũ lưỡi trai form cứng giữ dáng, quai sau điều chỉnh được. Che nắng tốt khi chạy bộ hay đi dã ngoại.",
+      "material": "synthetic",
+      "materialDetail": "Polyester form cứng",
+      "occasions": [
+        "outdoor",
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 169000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/non03-xanh-navy-1.jpg",
+            "/images/seed-catalog/non03-xanh-navy-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/non03-den-1.jpg",
+            "/images/seed-catalog/non03-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-21T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 43,
+      "code": "BALO01",
+      "slug": "balo-truot-nuoc-essential",
+      "category": "balo",
+      "name": "Balo trượt nước Essential",
+      "description": "Balo vải trượt nước, ngăn laptop 15.6 inch có đệm và đai gắn vali tiện khi đi công tác.",
+      "material": "synthetic",
+      "materialDetail": "Polyester trượt nước",
+      "occasions": [
+        "school",
+        "work",
+        "outdoor"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 219000,
+      "compareAtPrice": 377000,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-accessories/balo-9725133062441-0.jpg",
+            "/images/seed-accessories/balo-9725133062441-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-ngoc",
+          "images": [
+            "/images/seed-accessories/balo-9725141221673-0.jpg",
+            "/images/seed-accessories/balo-9725141221673-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong-nhat",
+          "images": [
+            "/images/seed-accessories/balo-9725141025065-0.jpg",
+            "/images/seed-accessories/balo-9725141025065-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/seed-accessories/balo-9725141778729-0.jpg",
+            "/images/seed-accessories/balo-9725141778729-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-20T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 44,
+      "code": "TUI01",
+      "slug": "tui-trong-du-lich-da-nang",
+      "category": "tui",
+      "name": "Túi trống du lịch đa năng",
+      "description": "Túi trống du lịch có đáy mở rộng thêm dung tích, vải kháng nước và quai đeo vai êm.",
+      "material": "synthetic",
+      "materialDetail": "Polyester kháng nước",
+      "occasions": [
+        "outdoor",
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 472000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/tui-deo-10064181002537-0.jpg",
+            "/images/seed-accessories/tui-deo-10064181002537-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "kem",
+          "images": [
+            "/images/seed-accessories/tui-deo-10064178544937-0.jpg",
+            "/images/seed-accessories/tui-deo-10064178544937-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-la-dam",
+          "images": [
+            "/images/seed-accessories/tui-deo-10064160686377-0.jpg",
+            "/images/seed-accessories/tui-deo-10064160686377-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-19T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 45,
+      "code": "TUI02",
+      "slug": "tui-deo-cheo-messenger",
+      "category": "tui",
+      "name": "Túi đeo chéo Messenger",
+      "description": "Túi đeo chéo messenger khoá xoay chống xoắn dây, vừa máy tính bảng và vật dụng hằng ngày.",
+      "material": "synthetic",
+      "materialDetail": "Polyester kháng nước",
+      "occasions": [
+        "daily",
+        "work"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 377000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-la-dam",
+          "images": [
+            "/images/seed-accessories/tui-deo-10064117793065-0.jpg",
+            "/images/seed-accessories/tui-deo-10064117793065-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-18T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 46,
+      "code": "TUI03",
+      "slug": "tui-duffle-tien-dung-18l",
+      "category": "tui",
+      "name": "Túi duffle tiện dụng 18L",
+      "description": "Túi duffle dung tích 18L, ngăn giày riêng và quai đeo chéo tháo rời. Vừa đồ tập hoặc chuyến đi ngắn ngày.",
+      "material": "synthetic",
+      "materialDetail": "Polyester trượt nước",
+      "occasions": [
+        "sport",
+        "outdoor"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 399000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-catalog/tui03-xam-1.jpg",
+            "/images/seed-catalog/tui03-xam-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-17T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 47,
+      "code": "VI01",
+      "slug": "vi-da-bo-dang-ngang",
+      "category": "vi",
+      "name": "Ví da bò dáng ngang",
+      "description": "Ví da bò dáng ngang có ngăn bí mật và kèm ví card rời, gọn trong túi quần.",
+      "material": "leather",
+      "materialDetail": "Da bò thật",
+      "occasions": [
+        "daily",
+        "work"
+      ],
+      "care": "Lau bằng khăn mềm hơi ẩm; tránh ngâm nước và nguồn nhiệt, bảo quản nơi khô ráo.",
+      "price": 199000,
+      "compareAtPrice": 249000,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-accessories/vi-15384078811433-0.jpg",
+            "/images/seed-accessories/vi-15384078811433-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-accessories/vi-15384077697321-0.jpg",
+            "/images/seed-accessories/vi-15384077697321-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "nau-dam",
+          "images": [
+            "/images/seed-accessories/vi-15384070390057-0.jpg",
+            "/images/seed-accessories/vi-15384070390057-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/vi-15384068751657-0.jpg",
+            "/images/seed-accessories/vi-15384068751657-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-16T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 48,
+      "code": "VI02",
+      "slug": "vi-card-holder-da-bo-nappa",
+      "category": "vi",
+      "name": "Ví card holder da bò Nappa",
+      "description": "Ví đựng thẻ mỏng gọn bằng da Nappa mềm, bốn ngăn thẻ và một ngăn giữa để tiền gấp.",
+      "material": "leather",
+      "materialDetail": "Da bò Nappa",
+      "occasions": [
+        "daily",
+        "work"
+      ],
+      "care": "Lau bằng khăn mềm hơi ẩm; tránh ngâm nước và nguồn nhiệt, bảo quản nơi khô ráo.",
+      "price": 199000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nau",
+          "images": [
+            "/images/seed-catalog/vi02-nau-1.jpg",
+            "/images/seed-catalog/vi02-nau-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-15T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 49,
+      "code": "TL01",
+      "slug": "that-lung-da-bo-van-epi-khoa-tu-dong",
+      "category": "that-lung",
+      "name": "Thắt lưng da bò vân Epi khoá tự động",
+      "description": "Thắt lưng da bò vân Epi, khoá tự động mặt phẳng sang trọng cho trang phục công sở.",
+      "material": "leather",
+      "materialDetail": "Da bò vân Epi",
+      "occasions": [
+        "work"
+      ],
+      "care": "Lau bằng khăn mềm hơi ẩm; tránh ngâm nước và nguồn nhiệt, bảo quản nơi khô ráo.",
+      "price": 299000,
+      "compareAtPrice": null,
+      "sizes": [
+        "110 cm",
+        "120 cm"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/day-nit-15450884768041-0.jpg",
+            "/images/seed-accessories/day-nit-15450884768041-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-14T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 50,
+      "code": "TL02",
+      "slug": "that-lung-da-bo-ban-nho-khoa-hop-kim",
+      "category": "that-lung",
+      "name": "Thắt lưng da bò bản nhỏ khoá hợp kim",
+      "description": "Thắt lưng bản nhỏ da bò bóng, đuôi bọc hợp kim. Hợp quần âu ống côn và quần chinos.",
+      "material": "leather",
+      "materialDetail": "Da bò bóng",
+      "occasions": [
+        "work",
+        "casual"
+      ],
+      "care": "Lau bằng khăn mềm hơi ẩm; tránh ngâm nước và nguồn nhiệt, bảo quản nơi khô ráo.",
+      "price": 365000,
+      "compareAtPrice": null,
+      "sizes": [
+        "110 cm",
+        "120 cm"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/day-nit-15446666150185-0.jpg",
+            "/images/seed-accessories/day-nit-15446666150185-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-13T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 51,
+      "code": "TL03",
+      "slug": "that-lung-da-bo-tron-cong-so",
+      "category": "that-lung",
+      "name": "Thắt lưng da bò trơn công sở",
+      "description": "Thắt lưng da bò mặt phẳng mịn, khoá kim cổ điển, phù hợp mặc hằng ngày ở văn phòng.",
+      "material": "leather",
+      "materialDetail": "Da bò thật phẳng mịn",
+      "occasions": [
+        "work"
+      ],
+      "care": "Lau bằng khăn mềm hơi ẩm; tránh ngâm nước và nguồn nhiệt, bảo quản nơi khô ráo.",
+      "price": 317000,
+      "compareAtPrice": null,
+      "sizes": [
+        "110 cm",
+        "120 cm"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/day-nit-15446652158249-0.jpg",
+            "/images/seed-accessories/day-nit-15446652158249-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-12T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 52,
+      "code": "TL04",
+      "slug": "that-lung-vai-tactical-ban-lon",
+      "category": "that-lung",
+      "name": "Thắt lưng vải Tactical bản lớn",
+      "description": "Thắt lưng vải dệt bản lớn kiểu tactical, khoá luồn điều chỉnh nhanh, hợp quần jean và quần túi hộp.",
+      "material": "synthetic",
+      "materialDetail": "Dây Polyester dệt",
+      "occasions": [
+        "outdoor",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 187000,
+      "compareAtPrice": null,
+      "sizes": [
+        "110 cm",
+        "120 cm"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-nhat",
+          "images": [
+            "/images/seed-accessories/day-nit-15411454050601-0.jpg",
+            "/images/seed-accessories/day-nit-15411454050601-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-11T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 53,
+      "code": "TL05",
+      "slug": "that-lung-da-bo-khoa-gai-bam",
+      "category": "that-lung",
+      "name": "Thắt lưng da bò khoá gài bấm",
+      "description": "Thắt lưng da bò mill vân hạt tự nhiên, khoá gài bấm chắc chắn. Bản vừa phù hợp quần âu và quần kaki.",
+      "material": "leather",
+      "materialDetail": "Da bò Mill nguyên tấm",
+      "occasions": [
+        "work",
+        "daily"
+      ],
+      "care": "Lau bằng khăn mềm hơi ẩm; tránh ngâm nước và nguồn nhiệt, bảo quản nơi khô ráo.",
+      "price": 499000,
+      "compareAtPrice": null,
+      "sizes": [
+        "110 cm",
+        "120 cm"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-catalog/tl05-den-1.jpg",
+            "/images/seed-catalog/tl05-den-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-10T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 54,
+      "code": "TAT01",
+      "slug": "combo-3-doi-tat-co-ngan-khang-khuan",
+      "category": "tat",
+      "name": "Combo 3 đôi tất cổ ngắn kháng khuẩn",
+      "description": "Combo 3 đôi tất cổ ngắn có đệm lòng bàn chân giảm chấn, sợi kháng khuẩn hạn chế mùi.",
+      "material": "synthetic",
+      "materialDetail": "Sợi tổng hợp kháng khuẩn",
+      "occasions": [
+        "daily",
+        "sport"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 79000,
+      "compareAtPrice": null,
+      "sizes": [
+        "39-42",
+        "43-46"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/seed-accessories/vo-9975269392681-0.jpg",
+            "/images/seed-accessories/vo-9975269392681-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/seed-accessories/vo-9975268802857-0.jpg",
+            "/images/seed-accessories/vo-9975268802857-1.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/seed-accessories/vo-9975268540713-0.jpg",
+            "/images/seed-accessories/vo-9975268540713-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-09T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 55,
+      "code": "TAT02",
+      "slug": "combo-5-doi-tat-co-trung-phoi-soc",
+      "category": "tat",
+      "name": "Combo 5 đôi tất cổ trung phối sọc",
+      "description": "Combo 5 đôi tất cổ trung phối sọc màu, ôm nhẹ không hằn cổ chân.",
+      "material": "synthetic",
+      "materialDetail": "Sợi tổng hợp co giãn",
+      "occasions": [
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; không dùng nước xả đậm đặc, không sấy nhiệt cao.",
+      "price": 119000,
+      "compareAtPrice": null,
+      "sizes": [
+        "39-42",
+        "43-46"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nhieu-mau",
+          "images": [
+            "/images/seed-accessories/vo-9975267361065-0.jpg",
+            "/images/seed-accessories/vo-9975267361065-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-08T03:00:00.000Z",
+      "source": "local"
+    },
+    {
+      "id": 56,
+      "code": "TAT03",
+      "slug": "tat-co-trung-essential",
+      "category": "tat",
+      "name": "Tất cổ trung Essential",
+      "description": "Tất cổ trung sợi cotton mềm, gót và mũi dệt dày chống mòn. Phối được với sneaker và giày thể thao.",
+      "material": "cotton",
+      "materialDetail": "Cotton pha Spandex",
+      "occasions": [
+        "daily",
+        "sport"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 46000,
+      "compareAtPrice": 49000,
+      "sizes": [
+        "39-42",
+        "43-46"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/tat03-xam-dam-1.jpg",
+            "/images/seed-catalog/tat03-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam-nhat",
+          "images": [
+            "/images/seed-catalog/tat03-xam-nhat-1.jpg",
+            "/images/seed-catalog/tat03-xam-nhat-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong-nhat",
+          "images": [
+            "/images/seed-catalog/tat03-xanh-duong-nhat-1.jpg",
+            "/images/seed-catalog/tat03-xanh-duong-nhat-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-07T03:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 57,
+      "code": "TAT04",
+      "slug": "tat-co-trung-chong-truot",
+      "category": "tat",
+      "name": "Tất cổ trung chống trượt",
+      "description": "Tất cổ trung có hạt silicon chống trượt ở lòng bàn chân, giữ chân ổn định khi chơi thể thao.",
+      "material": "cotton",
+      "materialDetail": "Cotton pha Polyester",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 69000,
+      "compareAtPrice": null,
+      "sizes": [
+        "Free size"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/seed-catalog/tat04-xam-dam-1.jpg",
+            "/images/seed-catalog/tat04-xam-dam-2.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/seed-catalog/tat04-xanh-navy-1.jpg",
+            "/images/seed-catalog/tat04-xanh-navy-2.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-10-06T03:00:00.000Z",
+      "source": "coolmate"
+    }
+  ],
+  "stockOverrides": {
+    "soldOut": [
+      "AT02-NAU-M",
+      "AT05-XANH-NAVY-S",
+      "AT05-XANH-NAVY-M",
+      "AT05-XANH-NAVY-L",
+      "AT05-XANH-NAVY-XL",
+      "AT05-XANH-NAVY-2XL",
+      "AT05-XANH-NAVY-3XL",
+      "AT05-DEN-S",
+      "AT05-DEN-M",
+      "AT05-DEN-L",
+      "AT05-DEN-XL",
+      "AT05-DEN-2XL",
+      "AT05-DEN-3XL",
+      "SM02-XANH-NAVY-M",
+      "QD02-DEN-M",
+      "AK02-DEN-M",
+      "PL02-BE-M",
+      "HD02-DEN-M",
+      "QJ02-DEN-M",
+      "QS02-DEN-M",
+      "NON02-NAU-DAM-FREESIZE",
+      "TUI02-XANH-LA-DAM-FREESIZE",
+      "VI02-NAU-FREESIZE",
+      "TL02-DEN-110CM",
+      "TAT02-NHIEU-MAU-39-42"
+    ],
+    "lowStock": [
+      "AT03-XANH-DUONG-S",
+      "AT03-XANH-DUONG-M",
+      "AT03-XANH-DUONG-L",
+      "AT03-XANH-DUONG-XL",
+      "AT03-XANH-DUONG-2XL",
+      "AT03-XANH-DUONG-3XL",
+      "SM03-XANH-NAVY-S",
+      "SM03-XANH-NAVY-M",
+      "SM03-XANH-NAVY-L",
+      "SM03-XANH-NAVY-XL",
+      "SM03-XANH-NAVY-2XL",
+      "SM03-XANH-NAVY-3XL",
+      "QD03-DEN-S",
+      "QD03-DEN-M",
+      "QD03-DEN-L",
+      "QD03-DEN-XL",
+      "QD03-DEN-2XL",
+      "QD03-DEN-3XL",
+      "AK03-DEN-M",
+      "AK03-DEN-L",
+      "AK03-DEN-XL",
+      "AK03-DEN-2XL",
+      "AK03-DEN-3XL",
+      "PL03-XAM-S",
+      "PL03-XAM-M",
+      "PL03-XAM-L",
+      "PL03-XAM-XL",
+      "PL03-XAM-2XL",
+      "PL03-XAM-3XL",
+      "HD03-XAM-M",
+      "HD03-XAM-L",
+      "HD03-XAM-XL",
+      "HD03-XAM-2XL",
+      "HD03-XAM-3XL",
+      "QJ03-XANH-JEAN-NHAT-S",
+      "QJ03-XANH-JEAN-NHAT-M",
+      "QJ03-XANH-JEAN-NHAT-L",
+      "QJ03-XANH-JEAN-NHAT-XL",
+      "QJ03-XANH-JEAN-NHAT-2XL",
+      "QS03-XAM-NHAT-M",
+      "QS03-XAM-NHAT-L",
+      "QS03-XAM-NHAT-XL",
+      "QS03-XAM-NHAT-2XL",
+      "QS03-XAM-NHAT-3XL",
+      "NON03-XANH-NAVY-FREESIZE",
+      "TUI03-XAM-FREESIZE",
+      "TL03-DEN-110CM",
+      "TL03-DEN-120CM",
+      "TAT03-XAM-DAM-39-42",
+      "TAT03-XAM-DAM-43-46"
+    ],
+    "lowStockQuantity": 2,
+    "defaultQuantity": 12,
+    "lowStockThreshold": 5
+  }
+}
