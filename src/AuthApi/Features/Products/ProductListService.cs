@@ -78,8 +78,8 @@ internal sealed class ProductListService(IMongoDatabase db)
 
     // ---- Listing -------------------------------------------------------------------------------
 
-    /// <summary>Active products of active categories matching the product-level filters (category, text, attributes).</summary>
-    private async Task<List<ProductDocument>> ScopeAsync(string? category, string? text, string[] materialTokens, string[] occasionTokens)
+    /// <summary>Active products of active categories matching the product-level attribute filters.</summary>
+    private async Task<List<ProductDocument>> ScopeAsync(string? category, string[] materialTokens, string[] occasionTokens)
     {
         var activeCategories = (await categories.Find(c => c.Status == null || c.Status == "active").ToListAsync());
         var allowedCategories = activeCategories.Select(c => c.CategoryId).ToList();
@@ -105,11 +105,64 @@ internal sealed class ProductListService(IMongoDatabase db)
             var ids = ResolveIds(occasionTokens, await occasions.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync(), "occasion_id");
             filter &= b.AnyIn(p => p.OccasionIds, ids);
         }
-        foreach (var word in Text.Fold(text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            filter &= b.Regex(p => p.SearchText, new BsonRegularExpression(Regex.Escape(word)));
-
         return await products.Find(filter).ToListAsync();
     }
+
+    /// <summary>Searches product text and the catalog values attached to each product.</summary>
+    private async Task<List<ProductDocument>> SearchAsync(
+        List<ProductDocument> candidates, string? text, CatalogBundle bundle)
+    {
+        var terms = Regex.Replace(Text.Fold(text ?? ""), @"[\p{P}\p{S}]+", " ")
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (terms.Length == 0 || candidates.Count == 0) return candidates;
+
+        var categoryIds = candidates.Select(p => p.CategoryId).Distinct().ToArray();
+        var categoryLabels = (await categories.Find(Builders<CategoryDocument>.Filter.In(c => c.CategoryId, categoryIds))
+                .ToListAsync())
+            .ToDictionary(c => c.CategoryId, c => string.Join(" ", c.Name, c.Slug, c.Description));
+        var materialLabels = (await materials.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
+            .ToDictionary(d => d["material_id"].ToInt64(), SearchableAttributeText);
+        var occasionLabels = (await occasions.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
+            .ToDictionary(d => d["occasion_id"].ToInt64(), SearchableAttributeText);
+
+        return candidates.Where(product =>
+        {
+            var fields = new List<string>
+            {
+                product.Name, product.Slug ?? "", product.Description ?? "", product.Material ?? "",
+                product.CareInstructions ?? "", product.SearchText ?? "",
+                categoryLabels.GetValueOrDefault(product.CategoryId, "")
+            };
+            if (product.MaterialId is { } materialId)
+                fields.Add(materialLabels.GetValueOrDefault(materialId, ""));
+            foreach (var occasionId in product.OccasionIds ?? [])
+                fields.Add(occasionLabels.GetValueOrDefault(occasionId, ""));
+
+            foreach (var variant in bundle.VariantsByProduct.GetValueOrDefault(product.ProductId, [])
+                         .Where(v => v.Status == "active"))
+            {
+                fields.Add(bundle.SizeNames.GetValueOrDefault(variant.SizeId, ""));
+                if (bundle.Colors.TryGetValue(variant.ColorId, out var color))
+                {
+                    fields.Add(color.Name);
+                    fields.Add(color.Slug ?? "");
+                }
+            }
+
+            var normalized = Regex.Replace(Text.Fold(string.Join(" ", fields)), @"[\p{P}\p{S}]+", " ");
+            var words = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return terms.All(term => term.Length == 1
+                ? words.Contains(term, StringComparer.Ordinal)
+                : normalized.Contains(term, StringComparison.Ordinal));
+        }).ToList();
+    }
+
+    private static string SearchableAttributeText(BsonDocument document) =>
+        string.Join(" ", new[] { "name", "slug", "description" }
+            .Where(document.Contains)
+            .Select(field => document[field].IsString ? document[field].AsString : ""));
 
     /// <summary>Colour tokens are ids, slugs ("xanh-navy") or names ("Xanh navy", accents optional).</summary>
     private async Task<HashSet<long>> ResolveColorIdsAsync(IEnumerable<string> tokens)
@@ -128,8 +181,9 @@ internal sealed class ProductListService(IMongoDatabase db)
 
     public async Task<PageResponse<ProductListItem>> ListAsync(ProductListQuery q)
     {
-        var candidates = await ScopeAsync(q.Category, q.Q, q.Materials, q.Occasions);
+        var candidates = await ScopeAsync(q.Category, q.Materials, q.Occasions);
         var bundle = await catalog.LoadForProductsAsync(candidates);
+        candidates = await SearchAsync(candidates, q.Q, bundle);
 
         var wantedSizes = q.Sizes.Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
         var sizeIdSet = new HashSet<long>(wantedSizes.Where(s => long.TryParse(s, out _)).Select(long.Parse));
@@ -224,8 +278,9 @@ internal sealed class ProductListService(IMongoDatabase db)
     /// at least one active product in that scope sells, with product counts, plus the price range.</summary>
     public async Task<CatalogFacetsResponse> FacetsAsync(string? category, string? text)
     {
-        var scope = await ScopeAsync(category, text, [], []);
+        var scope = await ScopeAsync(category, [], []);
         var bundle = await catalog.LoadForProductsAsync(scope);
+        scope = await SearchAsync(scope, text, bundle);
         var sizeDocs = (await sizes.Find(Builders<SizeDocument>.Filter.Empty).ToListAsync()).ToDictionary(s => s.SizeId);
         var sizeCounts = new Dictionary<long, int>();
         var colorCounts = new Dictionary<long, int>();

@@ -69,6 +69,26 @@ if (api) {
   check(item.colors.every((c) => c.imageUrl), `${first.slug} has a swatch without image`)
   const detail = await get(`/products/slug/${first.slug}`)
   check(detail.compareAtPrice === first.compareAtPrice, `${first.slug} detail has no compare-at price`)
+
+  const structured = catalog.products.find((p) => p.code === 'PL05')
+  check(structured, 'PL05 search fixture is missing')
+  const attributeQuery = `linen xanh-la 3XL casual`
+  const attributeResults = await get(`/products?q=${encodeURIComponent(attributeQuery)}&pageSize=48`)
+  check(attributeResults.items.some((i) => i.slug === structured.slug),
+    `${structured.slug} not found by material, colour, size and occasion terms`)
+  const attributeFacets = await get(`/catalog/facets?q=${encodeURIComponent(attributeQuery)}`)
+  check(attributeFacets.productCount > 0 && attributeFacets.sizes.some((s) => s.name === '3XL'),
+    'Search facets do not include products found through catalog attributes')
+
+  const materialOnly = catalog.products.find((p) => {
+    const material = catalog.dictionaries.materials.find((m) => m.slug === p.material)
+    return material && !`${p.name} ${p.description}`.toLowerCase().includes(material.slug)
+  })
+  check(materialOnly, 'No product fixture found for material-only search')
+  const material = catalog.dictionaries.materials.find((m) => m.slug === materialOnly.material)
+  const materialResults = await get(`/products?q=${encodeURIComponent(material.slug)}&pageSize=48`)
+  check(materialResults.items.some((i) => i.slug === materialOnly.slug),
+    `${materialOnly.slug} not found by material metadata (${material.name})`)
 }
 
 console.log(JSON.stringify({ verifyCatalog: 'ok', checks, products: catalog.products.length, api: api ?? 'skipped' }))
