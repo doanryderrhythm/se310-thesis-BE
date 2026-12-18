@@ -28,6 +28,10 @@ product catalog and variants from `mongo-init/mock-data`.
      Add `categoryId` to filter by category as well, for example
      `/api/products/search?name=áo&categoryId=1`. The `name` parameter is
      required; `categoryId` is optional.
+   - `GET /api/products?q=áo%20cotton%20xanh%20M` — browse products using
+     accent-insensitive search across product text, categories, material and
+     occasion labels, and active variant sizes and colors. Every search word
+     must match, but words can match different product fields.
    - `GET /api/customers/me` — fetch the authenticated customer's profile
      (`userId`, `fullName`, `phone`, `email`, `role`, `createdAt`, `updatedAt`).
    - `PATCH /api/customers/me` — update `fullName` and/or `email`. Omitted
