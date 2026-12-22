@@ -3398,6 +3398,897 @@
       ],
       "createdAt": "2026-10-06T03:00:00.000Z",
       "source": "coolmate"
+    },
+    {
+      "id": 58,
+      "code": "BC01",
+      "slug": "yody-ao-khoac-gio-2-mat",
+      "category": "ao-khoac",
+      "name": "Áo Khoác Gió Nam Hai Mặt Cản Gió Giữ Ấm",
+      "description": "Áo khoác gió nam hai mặt YODY phom Regular gọn gàng: lớp ngoài vải gió cản gió, trượt nước nhẹ, lớp trong nỉ mềm giữ ấm cùng mũ liền tiện dụng cho mùa thu đông.",
+      "material": "synthetic",
+      "materialDetail": "Polyester 2 lớp (ngoài vải gió cản gió, trong lót nỉ giữ ấm)",
+      "occasions": [
+        "outdoor",
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ, nước dưới 30°C; kéo khóa trước khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 1199000,
+      "compareAtPrice": 1499000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-1.webp",
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-2.webp",
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "xanh-reu",
+          "images": [
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-2.webp",
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-3.webp",
+            "/images/brand-catalog/yody-ao-khoac-gio-2-mat-1.webp"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-22T03:00:00.000Z",
+      "source": "yody"
+    },
+    {
+      "id": 59,
+      "code": "BC02",
+      "slug": "coolmate-ao-phao-ultrawarm-puffer",
+      "category": "ao-khoac",
+      "name": "Áo phao dày Ultrawarm Puffer có mũ II",
+      "description": "Áo phao dày Ultrawarm Puffer có mũ II siêu nhẹ nhưng giữ nhiệt vượt trội nhờ lớp bông Ex-Warm dày dặn và bề mặt trượt nước, chống bám bẩn cho ngày đại hàn.",
+      "material": "synthetic",
+      "materialDetail": "Polyester Sorona trượt nước, bông giữ nhiệt Ex-Warm",
+      "occasions": [
+        "outdoor",
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt tay hoặc giặt máy chế độ nhẹ dưới 30°C; không vắt xoắn mạnh, phơi ngang nơi râm mát.",
+      "price": 719000,
+      "compareAtPrice": 899000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-1.jpg",
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-2.jpg",
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-2.jpg",
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-3.jpg",
+            "/images/brand-catalog/coolmate-ao-phao-ultrawarm-puffer-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-21T21:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 60,
+      "code": "BC03",
+      "slug": "torano-ao-khoac-da-lon-velora",
+      "category": "ao-khoac",
+      "name": "Áo khoác da lộn basic cổ cao Velora HWCL900",
+      "description": "Áo khoác nam da lộn cổ cao Velora HWCL900 thiết kế tối giản chuẩn phom Thu Đông. Chất liệu microfiber dệt mật độ cao cho bề mặt mịn, giữ ấm tốt và hạn chế xù lông.",
+      "material": "synthetic",
+      "materialDetail": "Da lộn nhân tạo microfiber mật độ cao, bề mặt mịn bền",
+      "occasions": [
+        "outdoor",
+        "casual",
+        "work"
+      ],
+      "care": "Giặt khô hoặc lau sạch bằng khăn ẩm mềm; tránh ngâm nước lâu và không phơi dưới nắng gắt.",
+      "price": 849000,
+      "compareAtPrice": 1199000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "kem",
+          "images": [
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-1.webp",
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-2.webp",
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "nau",
+          "images": [
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-2.webp",
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-3.webp",
+            "/images/brand-catalog/torano-ao-khoac-da-lon-velora-1.webp"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-21T15:00:00.000Z",
+      "source": "torano"
+    },
+    {
+      "id": 61,
+      "code": "BC04",
+      "slug": "torano-ao-ni-chui-dau-gwtw901",
+      "category": "ao-ni-hoodie",
+      "name": "Áo nỉ nam chui đầu Cotton Fleece bền màu GWTW901",
+      "description": "Áo nỉ nam chui đầu Cotton Fleece bền màu GWTW901 phom suông thoải mái, pha 65% Polyester và 35% Cotton giúp bề mặt mềm mịn, thấm hút dễ chịu, ít nhăn và giữ phom tốt.",
+      "material": "wool",
+      "materialDetail": "Cotton Fleece bền màu (65% Polyester, 35% Cotton)",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C; lộn trái khi giặt, không tẩy, phơi ngang giữ phom.",
+      "price": 399000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nau",
+          "images": [
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-1.webp",
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-2.webp",
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "kem",
+          "images": [
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-2.webp",
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-3.webp",
+            "/images/brand-catalog/torano-ao-ni-chui-dau-gwtw901-1.webp"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-21T09:00:00.000Z",
+      "source": "torano"
+    },
+    {
+      "id": 62,
+      "code": "BC05",
+      "slug": "torano-quan-ni-bo-tron-gwbs502",
+      "category": "quan-dai",
+      "name": "Quần nỉ bộ trơn basic regularfit túi chéo thêu logo 2.GWBS502",
+      "description": "Quần nỉ bộ trơn basic regular fit túi chéo thêu logo GWBS502 dệt từ sợi nỉ cao cấp mềm ấm, phom dáng gọn gàng linh hoạt cho cả mặc nhà, dạo phố hay vận động nhẹ.",
+      "material": "wool",
+      "materialDetail": "Vải nỉ Cotton pha Polyester mềm mịn, giữ ấm tốt",
+      "occasions": [
+        "daily",
+        "casual",
+        "sport"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không sấy nhiệt cao.",
+      "price": 499000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/torano-quan-ni-bo-tron-gwbs502-1.jpg",
+            "/images/brand-catalog/torano-quan-ni-bo-tron-gwbs502-2.jpg",
+            "/images/brand-catalog/torano-quan-ni-bo-tron-gwbs502-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/brand-catalog/torano-quan-ni-bo-tron-gwbs502-2.jpg",
+            "/images/brand-catalog/torano-quan-ni-bo-tron-gwbs502-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-21T03:00:00.000Z",
+      "source": "torano"
+    },
+    {
+      "id": 63,
+      "code": "BC06",
+      "slug": "160store-ao-thun-homefield",
+      "category": "ao-thun",
+      "name": "Áo Thun Nam ICONDENIM Homefield Form Regular",
+      "description": "Áo thun nam ICONDENIM Homefield phom Regular từ vải thun 100% cotton 220GSM dày dặn, thoáng mát với chi tiết thêu mặt trước tinh tế, dễ phối đồ hằng ngày.",
+      "material": "cotton",
+      "materialDetail": "Cotton 100%, định lượng 220GSM",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; lộn trái khi giặt, không tẩy, ủi nhiệt độ thấp.",
+      "price": 379000,
+      "compareAtPrice": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/brand-catalog/160store-ao-thun-homefield-1.jpg",
+            "/images/brand-catalog/160store-ao-thun-homefield-2.jpg",
+            "/images/brand-catalog/160store-ao-thun-homefield-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-20T21:00:00.000Z",
+      "source": "160store"
+    },
+    {
+      "id": 64,
+      "code": "BC07",
+      "slug": "160store-quan-jean-stration-straight",
+      "category": "quan-jean",
+      "name": "Quần Jean Nam ICONDENIM Stration Form Straight",
+      "description": "Quần jean nam ICONDENIM Stration phom Straight ống suông vừa, chất liệu denim 100% cotton dệt chắc tay, độ đứng phom tự nhiên và thoải mái khi vận động.",
+      "material": "denim",
+      "materialDetail": "Denim 100% Cotton wash xanh đậm",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt lộn trái bằng nước lạnh với đồ cùng màu; không ngâm lâu, hạn chế sấy nóng.",
+      "price": 499000,
+      "compareAtPrice": 599000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-jean-dam",
+          "images": [
+            "/images/brand-catalog/160store-quan-jean-stration-straight-1.jpg",
+            "/images/brand-catalog/160store-quan-jean-stration-straight-2.jpg",
+            "/images/brand-catalog/160store-quan-jean-stration-straight-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-20T15:00:00.000Z",
+      "source": "160store"
+    },
+    {
+      "id": 65,
+      "code": "BC08",
+      "slug": "160store-quan-jean-rugged-baggy",
+      "category": "quan-jean",
+      "name": "Quần Jean Nam ICONDENIM Rugged Form Baggy",
+      "description": "Quần jean nam ICONDENIM Rugged phom Baggy rộng rãi phóng khoáng, vải denim 100% cotton đứng dáng, wash nâu bụi bặm dễ phối cùng áo thun hoặc hoodie streetwear.",
+      "material": "denim",
+      "materialDetail": "Denim 100% Cotton wash nâu",
+      "occasions": [
+        "daily",
+        "casual",
+        "school"
+      ],
+      "care": "Giặt lộn trái bằng nước lạnh với đồ cùng màu; không dùng chất tẩy mạnh, phơi nơi râm mát.",
+      "price": 599000,
+      "compareAtPrice": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nau",
+          "images": [
+            "/images/brand-catalog/160store-quan-jean-rugged-baggy-1.jpg",
+            "/images/brand-catalog/160store-quan-jean-rugged-baggy-2.jpg",
+            "/images/brand-catalog/160store-quan-jean-rugged-baggy-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-20T09:00:00.000Z",
+      "source": "160store"
+    },
+    {
+      "id": 66,
+      "code": "BC09",
+      "slug": "160store-ao-hoodie-zip-orgnls",
+      "category": "ao-ni-hoodie",
+      "name": "Áo Khoác Nam Hoodie Zip ICONDENIM Orgnls",
+      "description": "Áo khoác hoodie zip ICONDENIM Orgnls phom Regular từ vải nỉ chân cua CVC 300GSM dày dặn, mặt trong mềm mịn giữ nhiệt tốt mà vẫn thoáng khí suốt ngày dài.",
+      "material": "wool",
+      "materialDetail": "Nỉ chân cua CVC 300GSM (55% Cotton, 45% Polyester)",
+      "occasions": [
+        "daily",
+        "casual",
+        "outdoor",
+        "school"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C; kéo khóa và lộn trái khi giặt, không sấy nhiệt cao.",
+      "price": 149000,
+      "compareAtPrice": 449000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "do-do",
+          "images": [
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-1.jpg",
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-2.jpg",
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-2.jpg",
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-3.jpg",
+            "/images/brand-catalog/160store-ao-hoodie-zip-orgnls-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-20T03:00:00.000Z",
+      "source": "160store"
+    },
+    {
+      "id": 67,
+      "code": "BC10",
+      "slug": "160store-ao-so-mi-gridline-loose",
+      "category": "ao-so-mi",
+      "name": "Áo Sơ Mi Nam Tay Dài ICONDENIM Gridline Form Loose",
+      "description": "Áo sơ mi tay dài ICONDENIM Gridline phom Loose thoải mái từ vải flannel caro mềm mại, giữ ấm nhẹ, phù hợp mặc riêng hoặc khoác ngoài phong cách streetwear.",
+      "material": "synthetic",
+      "materialDetail": "Vải Flannel caro (100% Polyester)",
+      "occasions": [
+        "casual",
+        "daily",
+        "school"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; không tẩy, phơi móc trong bóng râm.",
+      "price": 349000,
+      "compareAtPrice": 449000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "nau",
+          "images": [
+            "/images/brand-catalog/160store-ao-so-mi-gridline-loose-1.jpg",
+            "/images/brand-catalog/160store-ao-so-mi-gridline-loose-2.png",
+            "/images/brand-catalog/160store-ao-so-mi-gridline-loose-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/160store-ao-so-mi-gridline-loose-2.png",
+            "/images/brand-catalog/160store-ao-so-mi-gridline-loose-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-19T21:00:00.000Z",
+      "source": "160store"
+    },
+    {
+      "id": 68,
+      "code": "BC11",
+      "slug": "torano-so-mi-dai-tay-hatb301",
+      "category": "ao-so-mi",
+      "name": "Sơ mi dài tay trơn 5.HATB301",
+      "description": "Áo sơ mi dài tay Smart Linen HATB301 phom Smart Fit tôn dáng chỉn chu, chất liệu linen thoáng mát ít nhăn, linh hoạt từ 8 tiếng công sở đến buổi hẹn sau giờ làm.",
+      "material": "linen",
+      "materialDetail": "Smart Linen thoáng khí, bề mặt mịn nhẹ",
+      "occasions": [
+        "work",
+        "casual",
+        "daily"
+      ],
+      "care": "Giặt tay hoặc giặt máy chế độ nhẹ dưới 30°C; phơi móc giữ phom, ủi hơi nước nhiệt độ vừa.",
+      "price": 621000,
+      "compareAtPrice": 690000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-1.jpg",
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-2.jpg",
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-duong-nhat",
+          "images": [
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-2.jpg",
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "trang",
+          "images": [
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-3.jpg",
+            "/images/brand-catalog/torano-so-mi-dai-tay-hatb301-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-19T15:00:00.000Z",
+      "source": "torano"
+    },
+    {
+      "id": 69,
+      "code": "BC12",
+      "slug": "aristino-so-mi-regular-als151f0h2",
+      "category": "ao-so-mi",
+      "name": "Áo Sơ mi dài tay Nam Aristino Regular Fit ALS151F0H2",
+      "description": "Áo sơ mi dài tay Aristino Regular Fit ALS151F0H2 phom suông vừa vặn ở vai và ngực cùng thiết kế tà lượn tinh tế, dệt họa tiết đan lát sang trọng cho môi trường công sở và sự kiện.",
+      "material": "cotton",
+      "materialDetail": "Cotton cao cấp dệt họa tiết đan lát thoáng nhẹ",
+      "occasions": [
+        "work",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ hoặc giặt tay dưới 30°C; phơi móc nơi thoáng mát, ủi ở nhiệt độ trung bình.",
+      "price": 1350000,
+      "compareAtPrice": null,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/aristino-so-mi-regular-als151f0h2-1.jpg",
+            "/images/brand-catalog/aristino-so-mi-regular-als151f0h2-2.jpg",
+            "/images/brand-catalog/aristino-so-mi-regular-als151f0h2-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-19T09:00:00.000Z",
+      "source": "aristino"
+    },
+    {
+      "id": 70,
+      "code": "BC13",
+      "slug": "torano-ao-polo-tron-estp038",
+      "category": "ao-polo",
+      "name": "Áo polo nam trơn basic thêu logo TC ESTP038",
+      "description": "Áo polo nam trơn basic thêu logo TC ESTP038 cổ bẻ chỉn chu lịch sự, chất vải Cotton pha Polyester thoáng khí, đứng phom và bền màu suốt ngày dài làm việc.",
+      "material": "cotton",
+      "materialDetail": "60% Polyester, 35% Cotton, 5% Spandex co giãn nhẹ",
+      "occasions": [
+        "work",
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy ở 30°C với màu tương tự; không tẩy, phơi ngang hoặc móc nhẹ tránh giãn cổ áo.",
+      "price": 199000,
+      "compareAtPrice": 400000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-duong",
+          "images": [
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-1.webp",
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-2.webp",
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-2.webp",
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-3.webp",
+            "/images/brand-catalog/torano-ao-polo-tron-estp038-1.webp"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-19T03:00:00.000Z",
+      "source": "torano"
+    },
+    {
+      "id": 71,
+      "code": "BC14",
+      "slug": "torano-quan-au-slimfit-gabt006",
+      "category": "quan-dai",
+      "name": "Quần âu nam slimfit cạp lót Smart Line GABT006",
+      "description": "Quần âu nam slimfit Smart Line GABT006 dáng ôm gọn tôn chân, bề mặt vải trơn phẳng phiu cùng chi tiết cạp lót họa tiết tinh tế, dễ phối cùng sơ mi, polo hay blazer.",
+      "material": "synthetic",
+      "materialDetail": "Vải âu tổng hợp cao cấp đứng phom, ít nhăn",
+      "occasions": [
+        "work",
+        "casual",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C hoặc giặt hấp; ủi qua lớp vải lót ở nhiệt độ thấp.",
+      "price": 520000,
+      "compareAtPrice": 650000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-1.webp",
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-2.webp",
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "xam-dam",
+          "images": [
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-2.webp",
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-3.webp"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-3.webp",
+            "/images/brand-catalog/torano-quan-au-slimfit-gabt006-1.webp"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T18:00:00.000Z",
+      "source": "torano"
+    },
+    {
+      "id": 72,
+      "code": "BC15",
+      "slug": "aristino-blazer-premio-1bz0120h0",
+      "category": "ao-khoac",
+      "name": "Áo Blazer Nam Aristino Business Premio 1BZ0120H0",
+      "description": "Áo blazer nam Aristino Business Premio 1BZ0120H0 phom dáng chuẩn mực từ chất liệu nhung tăm mềm mại, co giãn nhẹ với họa tiết kẻ ô tinh tế, hoàn hảo cho tiệc tất niên và gặp gỡ đầu năm.",
+      "material": "synthetic",
+      "materialDetail": "Nhung tăm cao cấp pha sợi tổng hợp đứng phom, co giãn nhẹ",
+      "occasions": [
+        "work",
+        "casual",
+        "outdoor"
+      ],
+      "care": "Giặt khô chuyên nghiệp; treo bằng móc vai bản rộng nơi khô thoáng để giữ phom áo.",
+      "price": 4390000,
+      "compareAtPrice": 5500000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "be",
+          "images": [
+            "/images/brand-catalog/aristino-blazer-premio-1bz0120h0-1.jpg",
+            "/images/brand-catalog/aristino-blazer-premio-1bz0120h0-2.jpg",
+            "/images/brand-catalog/aristino-blazer-premio-1bz0120h0-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/aristino-blazer-premio-1bz0120h0-2.jpg",
+            "/images/brand-catalog/aristino-blazer-premio-1bz0120h0-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T15:00:00.000Z",
+      "source": "aristino"
+    },
+    {
+      "id": 73,
+      "code": "BC16",
+      "slug": "coolmate-ao-khoac-flexline-active",
+      "category": "ao-khoac",
+      "name": "Áo khoác thể thao nam Flexline Active",
+      "description": "Áo khoác thể thao nam Flexline Active phom Regular Fit hiện đại, chất liệu nhẹ thoáng khí, trượt nước nhẹ và nhanh khô, phù hợp cả tập luyện lẫn dạo phố ngày se lạnh.",
+      "material": "synthetic",
+      "materialDetail": "100% Polyester cao cấp trượt nước nhẹ, nhanh khô",
+      "occasions": [
+        "sport",
+        "outdoor",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C; không dùng nước xả làm mềm vải, không sấy nhiệt cao.",
+      "price": 439000,
+      "compareAtPrice": 549000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "xanh-navy",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-1.jpg",
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-2.jpg",
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-2.jpg",
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-3.jpg"
+          ]
+        },
+        {
+          "colorSlug": "xam",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-3.jpg",
+            "/images/brand-catalog/coolmate-ao-khoac-flexline-active-1.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T12:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 74,
+      "code": "BC17",
+      "slug": "coolmate-ao-khoac-chay-bo-360reflect",
+      "category": "ao-khoac",
+      "name": "Áo khoác chạy bộ nam 360Reflect™ \"Run Safe In The Dark\"",
+      "description": "Áo khoác chạy bộ nam 360Reflect™ tích hợp chi tiết phản quang 360 độ tăng nhận diện khi chạy tối, kết hợp vải siêu nhẹ chắn gió và thoáng khí tối ưu.",
+      "material": "synthetic",
+      "materialDetail": "Polyester siêu nhẹ cản gió, chi tiết phản quang 360°",
+      "occasions": [
+        "sport",
+        "outdoor"
+      ],
+      "care": "Giặt tay hoặc giặt máy chế độ nhẹ dưới 30°C; không ủi trực tiếp lên vùng phản quang.",
+      "price": 629000,
+      "compareAtPrice": 699000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-khoac-chay-bo-360reflect-1.jpg",
+            "/images/brand-catalog/coolmate-ao-khoac-chay-bo-360reflect-2.jpg",
+            "/images/brand-catalog/coolmate-ao-khoac-chay-bo-360reflect-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T09:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 75,
+      "code": "BC18",
+      "slug": "coolmate-ao-thun-chay-bo-360reflect",
+      "category": "ao-thun",
+      "name": "Áo tshirt regular chạy bộ nam 360Reflect™ \"Run Safe In The Dark\"",
+      "description": "Áo thun chạy bộ nam 360Reflect™ phom Regular thoáng khí, thấm hút mồ hôi nhanh cùng chi tiết phản quang an toàn hỗ trợ vận động hiệu quả cả ngày lẫn đêm.",
+      "material": "synthetic",
+      "materialDetail": "Polyester Mesh siêu thoáng, nhanh khô",
+      "occasions": [
+        "sport",
+        "daily"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C; không dùng nước xả đậm đặc, không ủi lên họa tiết phản quang.",
+      "price": 251000,
+      "compareAtPrice": 279000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/coolmate-ao-thun-chay-bo-360reflect-1.jpg",
+            "/images/brand-catalog/coolmate-ao-thun-chay-bo-360reflect-2.jpg",
+            "/images/brand-catalog/coolmate-ao-thun-chay-bo-360reflect-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T06:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 76,
+      "code": "BC19",
+      "slug": "coolmate-quan-shorts-fast-free-v3",
+      "category": "quan-short",
+      "name": "Quần Shorts Chạy Bộ 2 lớp Fast & Free III",
+      "description": "Quần shorts chạy bộ 2 lớp Fast & Free III ứng dụng công nghệ ExDry thấm hút vượt trội, lớp lót trong co giãn chống cọ xát và túi khóa tiện lợi khi tập luyện.",
+      "material": "synthetic",
+      "materialDetail": "Polyester pha Spandex công nghệ ExDry nhanh khô",
+      "occasions": [
+        "sport",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C; không tẩy, không sấy nhiệt cao, phơi nơi thoáng mát.",
+      "price": 319000,
+      "compareAtPrice": 399000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/coolmate-quan-shorts-fast-free-v3-1.jpg",
+            "/images/brand-catalog/coolmate-quan-shorts-fast-free-v3-2.jpg",
+            "/images/brand-catalog/coolmate-quan-shorts-fast-free-v3-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T04:00:00.000Z",
+      "source": "coolmate"
+    },
+    {
+      "id": 77,
+      "code": "BC20",
+      "slug": "coolmate-quan-jogger-exdry",
+      "category": "quan-dai",
+      "name": "Quần Jogger Thể Thao ExDry",
+      "description": "Quần jogger thể thao nam ExDry co giãn linh hoạt, thấm hút mồ hôi nhanh với hệ thống túi hộp và túi khóa kéo an toàn, gọn gàng cho cả tập luyện và mặc hằng ngày.",
+      "material": "synthetic",
+      "materialDetail": "Polyester pha Spandex công nghệ thấm hút ExDry",
+      "occasions": [
+        "sport",
+        "daily",
+        "casual"
+      ],
+      "care": "Giặt máy chế độ nhẹ dưới 30°C; lộn trái khi giặt, không tẩy, phơi nơi thoáng mát.",
+      "price": 263000,
+      "compareAtPrice": 329000,
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "2XL",
+        "3XL"
+      ],
+      "colors": [
+        {
+          "colorSlug": "den",
+          "images": [
+            "/images/brand-catalog/coolmate-quan-jogger-exdry-1.jpg",
+            "/images/brand-catalog/coolmate-quan-jogger-exdry-2.jpg",
+            "/images/brand-catalog/coolmate-quan-jogger-exdry-3.jpg"
+          ]
+        }
+      ],
+      "createdAt": "2026-12-18T03:00:00.000Z",
+      "source": "coolmate"
     }
   ],
   "stockOverrides": {
