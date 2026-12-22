@@ -233,18 +233,35 @@ internal static class ProductEndpoints
                 ("ao so mi", "Áo sơ mi"), ("so mi", "Sơ mi"), ("ao thun", "Áo thun"),
                 ("ao khoac", "Áo khoác"), ("hoodie", "Áo hoodie"), ("jacket", "Áo khoác"),
                 ("quan", "Quần"), ("vay", "Váy"), ("dam", "Đầm"), ("denim", "Denim"),
-                ("phu kien", "Phụ kiện")
             }.FirstOrDefault(pair => folded.Contains(pair.Item1)).Item2;
 
             var searchText = string.IsNullOrWhiteSpace(keyword) ? null : keyword;
+            var accessoryTypes = new[]
+            {
+                (new[] { "non", "hat" }, "Nón"),
+                (new[] { "balo", "ba lo", "backpack" }, "Balo"),
+                (new[] { "tui", "bag" }, "Túi"),
+                (new[] { "vi", "wallet" }, "Ví"),
+                (new[] { "that lung", "belt" }, "Thắt lưng"),
+                (new[] { "tat", "socks" }, "Tất")
+            };
+            static bool ContainsTerm(string text, string term) =>
+                Regex.IsMatch(text, $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(term)}(?![\p{{L}}\p{{N}}])");
+            var accessoryType = accessoryTypes.FirstOrDefault(type =>
+                type.Item1.Any(term => ContainsTerm(folded, term))).Item2;
+            var isAccessoryRequest = ContainsTerm(folded, "phu kien")
+                || ContainsTerm(folded, "accessory") || ContainsTerm(folded, "accessories")
+                || !string.IsNullOrWhiteSpace(accessoryType);
+            if (!string.IsNullOrWhiteSpace(accessoryType)) searchText = accessoryType;
             if (searchText is null)
             {
-                foreach (var candidate in new[] { "ao", "quan", "vay", "dam", "denim", "phu kien" })
+                foreach (var candidate in new[] { "ao", "quan", "vay", "dam", "denim" })
                     if (folded.Contains(candidate)) { searchText = candidate; break; }
             }
 
             var page = await listing.ListAsync(new ProductListQuery(
-                searchText, null, [], [], [], null, null, false, "newest", 1, 6));
+                searchText, null, [], [], [], null, null, false, "newest", 1, 6,
+                CategoryGroup: isAccessoryRequest ? CategoryGroups.Accessory : null));
             var chatProductList = new List<ChatProduct>();
             foreach (var item in page.Items.Take(5))
             {
@@ -287,12 +304,14 @@ internal static class ProductEndpoints
             else if (chatProducts.Length > 0)
             {
                 reply = searchText is null
-                    ? "Mình đã tìm một số sản phẩm phù hợp để bạn tham khảo:"
+                    ? isAccessoryRequest
+                        ? "Mình tìm thấy một số phụ kiện phù hợp:"
+                        : "Mình đã tìm một số sản phẩm phù hợp để bạn tham khảo:"
                     : $"Mình tìm thấy một số {searchText} phù hợp:";
             }
             else
             {
-                reply = "Hiện mình chưa tìm thấy sản phẩm phù hợp. Bạn mô tả loại sản phẩm, ví dụ: áo sơ mi, váy, quần denim.";
+                reply = "Hiện mình chưa tìm thấy sản phẩm phù hợp. Bạn mô tả loại sản phẩm, ví dụ: áo sơ mi, váy, quần denim hoặc phụ kiện.";
             }
 
             return Results.Ok(new ChatResponse(reply, chatProducts, recommendation));

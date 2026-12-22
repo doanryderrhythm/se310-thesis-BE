@@ -79,9 +79,12 @@ internal sealed class ProductListService(IMongoDatabase db)
     // ---- Listing -------------------------------------------------------------------------------
 
     /// <summary>Active products of active categories matching the product-level attribute filters.</summary>
-    private async Task<List<ProductDocument>> ScopeAsync(string? category, string[] materialTokens, string[] occasionTokens)
+    private async Task<List<ProductDocument>> ScopeAsync(
+        string? category, string[] materialTokens, string[] occasionTokens, string? categoryGroup = null)
     {
         var activeCategories = (await categories.Find(c => c.Status == null || c.Status == "active").ToListAsync());
+        if (!string.IsNullOrWhiteSpace(categoryGroup))
+            activeCategories = activeCategories.Where(c => c.Group == categoryGroup).ToList();
         var allowedCategories = activeCategories.Select(c => c.CategoryId).ToList();
         if (!string.IsNullOrWhiteSpace(category))
         {
@@ -181,7 +184,7 @@ internal sealed class ProductListService(IMongoDatabase db)
 
     public async Task<PageResponse<ProductListItem>> ListAsync(ProductListQuery q)
     {
-        var candidates = await ScopeAsync(q.Category, q.Materials, q.Occasions);
+        var candidates = await ScopeAsync(q.Category, q.Materials, q.Occasions, q.CategoryGroup);
         var bundle = await catalog.LoadForProductsAsync(candidates);
         candidates = await SearchAsync(candidates, q.Q, bundle);
 

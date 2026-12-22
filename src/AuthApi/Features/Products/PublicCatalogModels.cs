@@ -34,7 +34,8 @@ internal sealed record SizeSuggestionResponse(
 
 internal sealed record ProductListQuery(
     string? Q, string? Category, string[] Sizes, string[] Materials, string[] Occasions,
-    double? MinPrice, double? MaxPrice, bool InStock, string Sort, int Page, int PageSize, string[]? Colors = null);
+    double? MinPrice, double? MaxPrice, bool InStock, string Sort, int Page, int PageSize, string[]? Colors = null,
+    string? CategoryGroup = null);
 
 // ---- Facets (filter options for the current category / search) ------------------------------------------
 
