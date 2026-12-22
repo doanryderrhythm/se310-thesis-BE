@@ -1,4 +1,5 @@
 using AuthApi.Data;
+using MongoDB.Bson;
 using MongoDB.Driver;
 
 namespace AuthApi.Features.Promotions;
@@ -35,6 +36,19 @@ internal static class PromotionSetup
         await usages.Indexes.CreateOneAsync(new CreateIndexModel<CouponUsageDocument>(
             Builders<CouponUsageDocument>.IndexKeys.Ascending(u => u.CouponId).Ascending(u => u.UserId),
             new CreateIndexOptions { Name = "coupon_user" }));
+        // Enforces the per-customer limit of public codes when several orders are placed at once.
+        await usages.Indexes.CreateOneAsync(new CreateIndexModel<CouponUsageDocument>(
+            Builders<CouponUsageDocument>.IndexKeys.Ascending(u => u.CouponId).Ascending(u => u.UserId).Ascending(u => u.UseSlot),
+            new CreateIndexOptions<CouponUsageDocument>
+            {
+                Unique = true,
+                Name = "coupon_user_slot_unique",
+                PartialFilterExpression = new BsonDocument
+                {
+                    { "status", CouponUsageDocument.Applied },
+                    { "use_slot", new BsonDocument("$type", "int") }
+                }
+            }));
 
         await counters.InitializeAsync("campaigns", await LargestAsync(campaigns, "campaign_id"));
         await counters.InitializeAsync("coupons", await LargestAsync(coupons, "coupon_id"));

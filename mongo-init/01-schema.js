@@ -351,7 +351,7 @@ const schema = [
     fields: {
       coupon_usage_id: "int", coupon_id: "int", user_coupon_id: "int",
       order_id: "int", user_id: "int", discount_amount: "decimal",
-      used_at: "date", status: "string", released_at: "date"
+      used_at: "date", status: "string", released_at: "date", use_slot: "int"
     },
     required: ["coupon_usage_id", "coupon_id", "order_id"],
     indexes: ["coupon_id", "order_id", "user_id"]

@@ -310,8 +310,14 @@ internal sealed class ReturnService(
         }
     }
 
-    private static double RefundFor(OrderItemDocument line, int quantity) =>
-        line.Quantity == 0 ? 0 : Math.Round(line.LineTotal * quantity / line.Quantity, MidpointRounding.AwayFromZero);
+    /// <summary>What the customer really paid for these units. Older orders stored <c>line_total</c> before the
+    /// discount, so it is capped at the discounted value and nobody is refunded more than they paid.</summary>
+    private static double RefundFor(OrderItemDocument line, int quantity)
+    {
+        if (line.Quantity == 0) return 0;
+        var paid = Math.Max(0, Math.Min(line.LineTotal, line.UnitPrice * line.Quantity - line.DiscountAmount));
+        return Math.Round(paid * quantity / line.Quantity, MidpointRounding.AwayFromZero);
+    }
 
     private async Task<Dictionary<long, int>> ReturnedQuantitiesAsync(long orderId)
     {

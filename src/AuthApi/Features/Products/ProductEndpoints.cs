@@ -120,7 +120,8 @@ internal static class ProductEndpoints
             if (maxPrice is < 0) errors["maxPrice"] = ["Maximum price must be 0 or greater."];
             if (minPrice is not null && maxPrice is not null && minPrice > maxPrice)
                 errors["maxPrice"] = ["Maximum price must not be lower than the minimum price."];
-            var sortKey = string.IsNullOrWhiteSpace(sort) ? "newest" : sort.Trim();
+            var sortKey = !string.IsNullOrWhiteSpace(sort) ? sort.Trim()
+                : string.IsNullOrWhiteSpace(q) ? "newest" : "relevance";
             if (!ProductListService.Sorts.Contains(sortKey))
                 errors["sort"] = [$"Sort must be one of: {string.Join(", ", ProductListService.Sorts)}."];
             var badPaging = Paging.TryGet(page, pageSize, out var p, out var ps, defaultSize: 12, maxSize: 48);

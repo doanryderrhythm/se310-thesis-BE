@@ -64,7 +64,7 @@
   templates.forEach((source, i) => {
     const product = ensure("products", "product_id", "product-" + i, {
       ...clean(source), name: source.name + " — Bộ sưu tập trải nghiệm", slug: "test-trai-nghiem-" + (i + 1),
-      status: i === 5 ? "hidden" : "active", created_at: ago(20 - i), updated_at: now,
+      status: i === 5 ? "hidden" : "active", created_at: ago(200 - i), updated_at: now, // old, so test copies stay out of "Hàng mới"
     });
     products.push(product);
     const sourceVariants = db.product_variants.find({ product_id: source.product_id, status: "active" }).sort({ variant_id: 1 }).limit(4).toArray();

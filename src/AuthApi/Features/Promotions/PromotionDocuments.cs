@@ -124,4 +124,6 @@ internal sealed class CouponUsageDocument
     [BsonElement("used_at")] public DateTime UsedAt { get; set; }
     [BsonElement("status")] public string Status { get; set; } = Applied;
     [BsonElement("released_at")] public DateTime? ReleasedAt { get; set; }
+    /// <summary>1..PerUserLimit for public codes: the n-th use by this customer. Not set for wallet vouchers.</summary>
+    [BsonElement("use_slot")] [BsonIgnoreIfNull] public int? UseSlot { get; set; }
 }

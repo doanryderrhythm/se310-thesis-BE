@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using AuthApi.Common;
 using AuthApi.Features.Catalog;
 using MongoDB.Bson;
@@ -13,7 +12,8 @@ namespace AuthApi.Features.Products;
 /// </summary>
 internal sealed class ProductListService(IMongoDatabase db)
 {
-    public static readonly string[] Sorts = ["newest", "price_asc", "price_desc", "name_asc"];
+    /// <summary>"relevance" (best text match first) is the default when a search text is given.</summary>
+    public static readonly string[] Sorts = ["relevance", "newest", "price_asc", "price_desc", "name_asc"];
 
     private readonly IMongoCollection<ProductDocument> products = db.GetCollection<ProductDocument>("products");
     private readonly IMongoCollection<CategoryDocument> categories = db.GetCollection<CategoryDocument>("categories");
@@ -111,55 +111,59 @@ internal sealed class ProductListService(IMongoDatabase db)
         return await products.Find(filter).ToListAsync();
     }
 
-    /// <summary>Searches product text and the catalog values attached to each product.</summary>
+    /// <summary>Searches product text and the catalog values attached to each product; best match first.</summary>
     private async Task<List<ProductDocument>> SearchAsync(
         List<ProductDocument> candidates, string? text, CatalogBundle bundle)
     {
-        var terms = Regex.Replace(Text.Fold(text ?? ""), @"[\p{P}\p{S}]+", " ")
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-            .Distinct(StringComparer.Ordinal)
-            .ToArray();
-        if (terms.Length == 0 || candidates.Count == 0) return candidates;
+        if (!ProductSearch.HasTerms(text) || candidates.Count == 0) return candidates;
 
         var categoryIds = candidates.Select(p => p.CategoryId).Distinct().ToArray();
-        var categoryLabels = (await categories.Find(Builders<CategoryDocument>.Filter.In(c => c.CategoryId, categoryIds))
+        var categoryDocs = (await categories.Find(Builders<CategoryDocument>.Filter.In(c => c.CategoryId, categoryIds))
                 .ToListAsync())
-            .ToDictionary(c => c.CategoryId, c => string.Join(" ", c.Name, c.Slug, c.Description));
-        var materialLabels = (await materials.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
-            .ToDictionary(d => d["material_id"].ToInt64(), SearchableAttributeText);
-        var occasionLabels = (await occasions.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
-            .ToDictionary(d => d["occasion_id"].ToInt64(), SearchableAttributeText);
+            .ToDictionary(c => c.CategoryId);
+        var materialDocs = (await materials.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
+            .ToDictionary(d => d["material_id"].ToInt64());
+        var occasionDocs = (await occasions.Find(Builders<BsonDocument>.Filter.Empty).ToListAsync())
+            .ToDictionary(d => d["occasion_id"].ToInt64());
 
-        return candidates.Where(product =>
+        // Newest first, sold-out products last: the order kept between equally good matches.
+        var ordered = candidates
+            .OrderByDescending(p => bundle.VariantsByProduct.GetValueOrDefault(p.ProductId, [])
+                .Any(v => v.Status == "active" && bundle.AvailableFor(v.VariantId) > 0))
+            .ThenByDescending(p => p.CreatedAt).ThenByDescending(p => p.ProductId).ToList();
+        return ProductSearch.Rank(ordered, text, product =>
         {
-            var fields = new List<string>
+            var category = categoryDocs.GetValueOrDefault(product.CategoryId);
+            var attributes = new List<string>
             {
-                product.Name, product.Slug ?? "", product.Description ?? "", product.Material ?? "",
-                product.CareInstructions ?? "", product.SearchText ?? "",
-                categoryLabels.GetValueOrDefault(product.CategoryId, "")
+                product.Material ?? "",
+                (category?.Gender ?? CategoryGenders.Unisex) switch { "male" => "nam", "female" => "nữ", _ => "nam nữ" }
             };
-            if (product.MaterialId is { } materialId)
-                fields.Add(materialLabels.GetValueOrDefault(materialId, ""));
-            foreach (var occasionId in product.OccasionIds ?? [])
-                fields.Add(occasionLabels.GetValueOrDefault(occasionId, ""));
+            var texts = new List<string>
+            {
+                product.Slug ?? "", product.Description ?? "", product.CareInstructions ?? "", product.SearchText ?? "",
+                category?.Slug ?? "", category?.Description ?? ""
+            };
+            var linked = new List<BsonDocument>();
+            if (product.MaterialId is { } materialId && materialDocs.TryGetValue(materialId, out var material)) linked.Add(material);
+            linked.AddRange((product.OccasionIds ?? []).Where(occasionDocs.ContainsKey).Select(id => occasionDocs[id]));
+            foreach (var document in linked)
+            {
+                attributes.Add(document["name"].AsString);
+                texts.Add(SearchableAttributeText(document));
+            }
 
             foreach (var variant in bundle.VariantsByProduct.GetValueOrDefault(product.ProductId, [])
                          .Where(v => v.Status == "active"))
             {
-                fields.Add(bundle.SizeNames.GetValueOrDefault(variant.SizeId, ""));
-                if (bundle.Colors.TryGetValue(variant.ColorId, out var color))
-                {
-                    fields.Add(color.Name);
-                    fields.Add(color.Slug ?? "");
-                }
+                attributes.Add(bundle.SizeNames.GetValueOrDefault(variant.SizeId, ""));
+                if (bundle.Colors.TryGetValue(variant.ColorId, out var color)) attributes.Add(color.Name);
             }
 
-            var normalized = Regex.Replace(Text.Fold(string.Join(" ", fields)), @"[\p{P}\p{S}]+", " ");
-            var words = normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return terms.All(term => term.Length == 1
-                ? words.Contains(term, StringComparer.Ordinal)
-                : normalized.Contains(term, StringComparison.Ordinal));
-        }).ToList();
+            var details = string.Join(' ', attributes.Distinct());
+            return new ProductSearch.Entry(product.Name, category?.Name ?? "", details,
+                string.Join(' ', texts.Prepend(details).Prepend(category?.Name ?? "").Prepend(product.Name)));
+        });
     }
 
     private static string SearchableAttributeText(BsonDocument document) =>
@@ -216,6 +220,7 @@ internal sealed class ProductListService(IMongoDatabase db)
 
         IEnumerable<(ProductDocument Product, List<ProductVariantDocument> Active)> sorted = q.Sort switch
         {
+            "relevance" when ProductSearch.HasTerms(q.Q) => matches, // SearchAsync already put the best match first
             "price_asc" => matches.OrderBy(Lowest).ThenByDescending(m => m.Product.ProductId),
             "price_desc" => matches.OrderByDescending(Lowest).ThenByDescending(m => m.Product.ProductId),
             "name_asc" => matches.OrderBy(m => Text.Fold(m.Product.Name), StringComparer.Ordinal).ThenBy(m => m.Product.ProductId),

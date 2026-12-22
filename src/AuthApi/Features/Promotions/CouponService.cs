@@ -173,6 +173,9 @@ internal sealed class CouponService(IMongoDatabase db, CounterService counters, 
         };
         var shippingFee = subtotal - discount >= CheckoutPricing.FreeShippingThreshold
             ? 0 : CheckoutPricing.ShippingFee;
+        // A free-shipping voucher saves nothing when the order already ships free; do not let it be spent.
+        if (coupon.DiscountType == DiscountTypes.FreeShipping && shippingFee == 0)
+            return new QuoteOutcome(null, "COUPON_FREE_SHIPPING", null);
         var shippingDiscount = coupon.DiscountType == DiscountTypes.FreeShipping ? shippingFee : 0;
 
         return new QuoteOutcome(new CouponQuoteResponse(
@@ -242,7 +245,7 @@ internal sealed class CouponService(IMongoDatabase db, CounterService counters, 
     /// <summary>
     /// Consumes one use of the coupon for an order. The usage counter is bumped with a conditional
     /// update so concurrent orders cannot exceed the limit. Returns false if the coupon is no
-    /// longer usable (limit reached or voucher already spent).
+    /// longer usable (limit reached, voucher already spent or the customer used it as often as allowed).
     /// </summary>
     public async Task<bool> RedeemAsync(
         long userId, long couponId, long? userCouponId, long orderId, double discountAmount)
@@ -274,18 +277,45 @@ internal sealed class CouponService(IMongoDatabase db, CounterService counters, 
             }
         }
 
-        await usages.InsertOneAsync(new CouponUsageDocument
+        // A wallet voucher was spent atomically above. Each use of a public code takes one of the customer's
+        // numbered slots; the unique index lets only one of several simultaneous orders take the same slot.
+        List<int?> slots = [null];
+        if (userCouponId is null)
         {
-            CouponUsageId = await counters.NextAsync("coupon_usages"),
-            CouponId = couponId,
-            UserCouponId = userCouponId,
-            OrderId = orderId,
-            UserId = userId,
-            DiscountAmount = discountAmount,
-            UsedAt = now,
-            Status = CouponUsageDocument.Applied
-        });
-        return true;
+            var taken = await usages.Find(u => u.CouponId == couponId && u.UserId == userId
+                && u.Status == CouponUsageDocument.Applied).Project(u => u.UseSlot).ToListAsync();
+            var withoutSlot = taken.Count(s => s is null); // uses saved before slots existed
+            slots = Enumerable.Range(1, Math.Max(0, bumped.PerUserLimit - withoutSlot))
+                .Select(s => (int?)s).Except(taken).ToList();
+        }
+
+        foreach (var slot in slots)
+        {
+            try
+            {
+                await usages.InsertOneAsync(new CouponUsageDocument
+                {
+                    CouponUsageId = await counters.NextAsync("coupon_usages"),
+                    CouponId = couponId,
+                    UserCouponId = userCouponId,
+                    UseSlot = slot,
+                    OrderId = orderId,
+                    UserId = userId,
+                    DiscountAmount = discountAmount,
+                    UsedAt = now,
+                    Status = CouponUsageDocument.Applied
+                });
+                return true;
+            }
+            catch (MongoWriteException exception) when (slot is not null && exception.WriteError?.Code == 11000)
+            {
+                // Another order took this slot first; try the customer's next one.
+            }
+        }
+
+        await coupons.UpdateOneAsync(c => c.CouponId == couponId && c.UsageCount > 0,
+            Builders<CouponDocument>.Update.Inc(c => c.UsageCount, -1));
+        return false;
     }
 
     /// <summary>Gives the use back when an order is cancelled before delivery.</summary>

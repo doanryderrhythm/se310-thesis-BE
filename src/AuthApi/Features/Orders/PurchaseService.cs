@@ -35,6 +35,26 @@ internal sealed class PurchaseService(
                 return (await BuildResponseAsync(existing), null);
         }
 
+        var (response, error) = await PlaceAsync(userId, request, idempotencyKey);
+        if (error is null || string.IsNullOrWhiteSpace(idempotencyKey)) return (response, error);
+
+        // The same request sent twice at once: this copy lost to the other one (cart emptied, coupon or stock
+        // already taken), so answer with the order the other copy is saving.
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var saved = await orders.Find(o =>
+                o.UserId == userId && o.IdempotencyKey == idempotencyKey).FirstOrDefaultAsync();
+            if (saved is not null && await orderItems.Find(i => i.OrderId == saved.OrderId).AnyAsync())
+                return (await BuildResponseAsync(saved), null);
+            await Task.Delay(100);
+        }
+
+        return (null, error);
+    }
+
+    private async Task<(PurchaseResponse? Response, IResult? Error)> PlaceAsync(
+        long userId, PurchaseRequest request, string? idempotencyKey)
+    {
         var errors = new Dictionary<string, string[]>();
         var paymentMethod = (request.PaymentMethod ?? PaymentMethods.Cod).Trim().ToLowerInvariant();
         if (paymentMethod is not (PaymentMethods.Cod or PaymentMethods.BankTransfer))
@@ -137,6 +157,14 @@ internal sealed class PurchaseService(
         var shippingFee = quote.Quote?.ShippingFee ?? (subtotal >= CheckoutPricing.FreeShippingThreshold ? 0 : CheckoutPricing.ShippingFee);
         var shippingDiscount = quote.Quote?.ShippingDiscount ?? 0;
         var total = subtotal - discount + shippingFee - shippingDiscount;
+        // Split the discount over the lines; the last line takes the rounding rest so the parts add up.
+        var lineDiscounts = new double[snapshots.Count];
+        for (var i = 0; i < snapshots.Count && discount > 0; i++)
+        {
+            lineDiscounts[i] = i == snapshots.Count - 1
+                ? Math.Clamp(discount - lineDiscounts.Sum(), 0, snapshots[i].LineTotal)
+                : Math.Round(snapshots[i].LineTotal / subtotal * discount, MidpointRounding.AwayFromZero);
+        }
 
         var now = DateTime.UtcNow;
         var orderId = await counters.NextAsync("orders");
@@ -188,14 +216,18 @@ internal sealed class PurchaseService(
         {
             foreach (var undo in reserved)
                 await stock.CompensateAsync(undo.VariantId, 0, -undo.Quantity, "order", orderId, userId);
-            return (null, Results.Conflict(new { message = "The coupon was changed or has reached its limit. Please retry." }));
+            var retry = await coupons.QuoteAsync(userId, code, request.UserCouponId, normalizedItems);
+            return (null, Results.ValidationProblem(new Dictionary<string, string[]>
+                { ["couponCode"] = [retry.CouponError ?? "COUPON_LIMIT"] }));
         }
 
+        var inserted = false;
         try
         {
             await orders.InsertOneAsync(order);
+            inserted = true;
             var itemDocuments = new List<OrderItemDocument>();
-            foreach (var line in snapshots)
+            foreach (var (line, lineDiscount) in snapshots.Zip(lineDiscounts))
             {
                 itemDocuments.Add(new OrderItemDocument
                 {
@@ -209,9 +241,8 @@ internal sealed class PurchaseService(
                     ColorSnapshot = line.Color,
                     Quantity = line.Quantity,
                     UnitPrice = line.UnitPrice,
-                    DiscountAmount = discount == 0 ? 0 :
-                        Math.Round(line.LineTotal / subtotal * discount, MidpointRounding.AwayFromZero),
-                    LineTotal = line.LineTotal
+                    DiscountAmount = lineDiscount,
+                    LineTotal = line.LineTotal - lineDiscount // what the customer pays for the line
                 });
             }
             await orderItems.InsertManyAsync(itemDocuments);
@@ -240,11 +271,14 @@ internal sealed class PurchaseService(
                 }
             }
         }
-        catch
+        catch (Exception exception)
         {
             if (quote.Quote is not null) await coupons.ReleaseAsync(orderId);
             foreach (var undo in reserved)
                 await stock.CompensateAsync(undo.VariantId, 0, -undo.Quantity, "order", orderId, userId);
+            // Same idempotency key as an order saved a moment ago; PurchaseAsync answers with that order.
+            if (!inserted && exception is MongoWriteException { WriteError.Code: 11000 })
+                return (null, Results.Conflict(new { message = "This order is already being placed." }));
             throw;
         }
 
