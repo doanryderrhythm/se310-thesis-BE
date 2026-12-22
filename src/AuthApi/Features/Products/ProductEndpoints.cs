@@ -4,6 +4,7 @@ using AuthApi.Features.Promotions;
 using AuthApi.Features.Returns;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace AuthApi.Features.Products;
@@ -204,9 +205,41 @@ internal static class ProductEndpoints
                 {
                     var match = Regex.Match(text, pattern, RegexOptions.IgnoreCase);
                     if (match.Success && double.TryParse(match.Groups["value"].Value,
-                        System.Globalization.CultureInfo.InvariantCulture, out var value))
+                        CultureInfo.InvariantCulture, out var value))
                         return value;
                 }
+                return null;
+            }
+
+            static string FormatMeasurement(double? value) =>
+                value?.ToString(CultureInfo.InvariantCulture) ?? "—";
+
+            static double? ParseHeight(string text)
+            {
+                var compact = Regex.Match(text,
+                    @"(?<!\d)(?<meters>\d)\s*m(?:et(?:re|er)?)?\s*(?<centimeters>\d{1,2})(?!\d)",
+                    RegexOptions.IgnoreCase);
+                if (compact.Success
+                    && int.TryParse(compact.Groups["meters"].Value, out var meters)
+                    && int.TryParse(compact.Groups["centimeters"].Value, out var centimeters))
+                {
+                    var result = meters * 100 + centimeters;
+                    if (result is >= 50 and <= 250) return result;
+                }
+
+                var decimalMeter = Regex.Match(text,
+                    @"(?<!\d)(?<value>\d+(?:[.,]\d+)?)\s*(?:m|met(?:re|er)?)(?![a-z])",
+                    RegexOptions.IgnoreCase);
+                if (decimalMeter.Success)
+                {
+                    var valueText = decimalMeter.Groups["value"].Value.Replace(',', '.');
+                    if (double.TryParse(valueText, NumberStyles.Float, CultureInfo.InvariantCulture, out var decimalMeters))
+                    {
+                        var result = decimalMeters * 100;
+                        if (result is >= 50 and <= 250) return result;
+                    }
+                }
+
                 return null;
             }
 
@@ -216,7 +249,7 @@ internal static class ProductEndpoints
                 || folded.Contains("fit me") || folded.Contains("what size");
             var heightCm = ParseMeasurement(folded,
                 @"(?<value>\d{2,3})\s*(cm|centimet)",
-                @"cao\s*(?<value>\d{2,3})");
+                @"cao\s*(?<value>\d{2,3})") ?? ParseHeight(message);
             var weightKg = ParseMeasurement(folded,
                 @"(?<value>\d{2,3})\s*(kg|kilo|kilogram)",
                 @"(?:nang|can nang)\s*(?<value>\d{2,3})");
@@ -331,10 +364,26 @@ internal static class ProductEndpoints
             if (recommendation is not null)
             {
                 reply = recommendation.SuggestedSize is null
-                    ? $"Mình chưa có dữ liệu size phù hợp cho sản phẩm này. Chiều cao/cân nặng của bạn: {heightCm ?? '—'} cm / {weightKg ?? '—'} kg."
-                    : $"Với {heightCm ?? '—'} cm và {weightKg ?? '—'} kg, size gợi ý là {recommendation.SuggestedSize}" +
+                    ? $"Mình chưa có dữ liệu size phù hợp cho sản phẩm này. Chiều cao/cân nặng của bạn: {FormatMeasurement(heightCm)} cm / {FormatMeasurement(weightKg)} kg."
+                    : $"Với {FormatMeasurement(heightCm)} cm và {FormatMeasurement(weightKg)} kg, size gợi ý là {recommendation.SuggestedSize}" +
                       (recommendation.MatchType == "exact" ? " (phù hợp số đo)." : " (gần nhất với số đo).") +
                       (recommendation.InStock ? " Size này đang còn hàng." : " Size này hiện hết hàng.");
+            }
+            else if (selectedProduct is null && asksForSize && (heightCm is not null || weightKg is not null))
+            {
+                reply = "Size phụ thuộc vào từng thiết kế và bảng số đo của sản phẩm. " +
+                        "Bạn hãy mở hoặc chọn một sản phẩm cụ thể, rồi gửi lại chiều cao (cm) và cân nặng (kg), " +
+                        "ví dụ: cao 165 cm, nặng 55 kg.";
+            }
+            else if (selectedProduct is null && (heightCm is not null || weightKg is not null))
+            {
+                reply = "Để gợi ý size chính xác, bạn hãy mở hoặc chọn một sản phẩm cụ thể trước. " +
+                        "Sau đó hãy cho mình biết chiều cao (cm) và cân nặng (kg), ví dụ: cao 165 cm, nặng 55 kg.";
+            }
+            else if (selectedProduct is null && asksForSize)
+            {
+                reply = "Bạn hãy mở hoặc chọn sản phẩm cụ thể cần tư vấn, sau đó cho mình chiều cao (cm) " +
+                        "và cân nặng (kg), ví dụ: cao 165 cm, nặng 55 kg.";
             }
             else if (selectedProduct is not null)
             {
@@ -342,7 +391,7 @@ internal static class ProductEndpoints
             }
             else if (asksForSize && (heightCm is not null || weightKg is not null) && chatProducts.Length > 0)
             {
-                reply = $"Dựa trên số đo của bạn ({heightCm ?? '—'} cm / {weightKg ?? '—'} kg), mình đã thêm gợi ý size cho từng sản phẩm bên dưới.";
+                reply = $"Dựa trên số đo của bạn ({FormatMeasurement(heightCm)} cm / {FormatMeasurement(weightKg)} kg), mình đã thêm gợi ý size cho từng sản phẩm bên dưới.";
             }
             else if (sizeTokens.Length > 0 && chatProducts.Length > 0)
             {
