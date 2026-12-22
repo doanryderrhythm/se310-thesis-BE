@@ -33,6 +33,22 @@ internal static class ProductSearch
     private static string Clean(string? value) => " " + Text.Clean(
         Regex.Replace((value ?? "").Normalize(NormalizationForm.FormC).ToLowerInvariant(), @"[\p{P}\p{S}]+", " ")) + " ";
 
+    public static string NormalizePhrase(string? value)
+    {
+        var text = Clean(value);
+        foreach (var (from, to) in Phrases) text = text.Replace($" {from} ", $" {to} ");
+        return string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Select(Text.Fold)
+            .Select(word => word switch
+            {
+                "mu" => "non",
+                "bop" => "vi",
+                "vo" => "tat",
+                "jeans" => "jean",
+                _ => word
+            }));
+    }
+
     private static Word[] Words(string? value) => Clean(value)
         .Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => new Word(w, Text.Fold(w))).ToArray();
 

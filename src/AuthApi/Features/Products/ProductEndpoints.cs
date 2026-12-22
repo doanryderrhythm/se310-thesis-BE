@@ -42,6 +42,13 @@ internal sealed record ChatResponse(
 
 internal static class ProductEndpoints
 {
+    private static readonly HashSet<string> ChatRequestWords = new(StringComparer.Ordinal)
+    {
+        "tim", "kiem", "san", "pham", "cho", "toi", "minh", "muon", "xem", "giup",
+        "voi", "shop", "loai", "hang", "nao", "nhe", "hay", "co", "khong", "duoc",
+        "mot", "vai", "cac", "nhung", "the", "cua", "ban", "dang", "can"
+    };
+
     private static IResult Invalid(string field, string message) =>
         Results.ValidationProblem(new Dictionary<string, string[]> { [field] = [message] });
 
@@ -49,6 +56,8 @@ internal static class ProductEndpoints
     {
         var catalog = new ProductCatalogService(db);
         var listing = new ProductListService(db);
+        var categoryCollection = db.GetCollection<CategoryDocument>("categories");
+        var sizeCollection = db.GetCollection<SizeDocument>("sizes");
         var materials = db.GetCollection<BsonDocument>("materials");
         var occasions = db.GetCollection<BsonDocument>("occasions");
 
@@ -202,7 +211,7 @@ internal static class ProductEndpoints
             }
 
             var folded = Text.Fold(message).ToLowerInvariant();
-            var asksForSize = folded.Contains("size") || folded.Contains("kich thuoc")
+            var asksForSize = folded.Contains("size") || folded.Contains("kich thuoc") || folded.Contains("kich co")
                 || folded.Contains("nen mac") || folded.Contains("recommend")
                 || folded.Contains("fit me") || folded.Contains("what size");
             var heightCm = ParseMeasurement(folded,
@@ -229,40 +238,73 @@ internal static class ProductEndpoints
                     suggested.SuggestedSize, suggested.MatchType, suggested.InStock, suggested.Candidates);
             }
 
-            var keyword = new[]
-            {
-                ("ao so mi", "Áo sơ mi"), ("so mi", "Sơ mi"), ("ao thun", "Áo thun"),
-                ("ao khoac", "Áo khoác"), ("hoodie", "Áo hoodie"), ("jacket", "Áo khoác"),
-                ("quan", "Quần"), ("vay", "Váy"), ("dam", "Đầm"), ("denim", "Denim"),
-            }.FirstOrDefault(pair => folded.Contains(pair.Item1)).Item2;
+            static bool ContainsPhrase(string text, string phrase) =>
+                phrase.Length > 0 && $" {text} ".Contains($" {phrase} ", StringComparison.Ordinal);
 
-            var searchText = string.IsNullOrWhiteSpace(keyword) ? null : keyword;
-            var accessoryTypes = new[]
+            var categorySearchMessage = Regex.Replace(folded,
+                @"(?<![\p{L}\p{N}])cho\s+tui(?![\p{L}\p{N}])", " ");
+            var normalizedMessage = ProductSearch.NormalizePhrase(categorySearchMessage);
+            var sizeTokens = Array.Empty<string>();
+            var sizeMatchText = string.Empty;
+            var sizePatternPrefix = @"(?<![\p{L}\p{N}])(?:size|co|kich thuoc|kich co)\s+";
+            if (Regex.IsMatch(normalizedMessage, sizePatternPrefix, RegexOptions.CultureInvariant))
             {
-                (new[] { "non", "hat" }, "Nón"),
-                (new[] { "balo", "ba lo", "backpack" }, "Balo"),
-                (new[] { "tui", "bag" }, "Túi"),
-                (new[] { "vi", "wallet" }, "Ví"),
-                (new[] { "that lung", "belt" }, "Thắt lưng"),
-                (new[] { "tat", "socks" }, "Tất")
-            };
-            static bool ContainsTerm(string text, string term) =>
-                Regex.IsMatch(text, $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(term)}(?![\p{{L}}\p{{N}}])");
-            var accessoryType = accessoryTypes.FirstOrDefault(type =>
-                type.Item1.Any(term => ContainsTerm(folded, term))).Item2;
-            var isAccessoryRequest = ContainsTerm(folded, "phu kien")
-                || ContainsTerm(folded, "accessory") || ContainsTerm(folded, "accessories")
-                || !string.IsNullOrWhiteSpace(accessoryType);
-            if (!string.IsNullOrWhiteSpace(accessoryType)) searchText = accessoryType;
-            if (searchText is null)
+                var activeSizes = await sizeCollection.Find(s => s.Status == null || s.Status == "active").ToListAsync();
+                foreach (var size in activeSizes
+                    .Select(s => (Size: s, Label: Regex.Replace(Text.Fold(s.Name), @"[\p{P}\p{S}]+", " ").Trim()))
+                    .Where(s => s.Label.Length > 0)
+                    .OrderByDescending(s => s.Label.Length))
+                {
+                    var match = Regex.Match(normalizedMessage,
+                        sizePatternPrefix + Regex.Escape(size.Label) + @"(?![\p{L}\p{N}])",
+                        RegexOptions.CultureInvariant);
+                    if (!match.Success) continue;
+                    sizeTokens = [size.Size.Name];
+                    sizeMatchText = match.Value;
+                    break;
+                }
+            }
+            if (sizeTokens.Length > 0) asksForSize = true;
+            var categories = await categoryCollection.Find(c => c.Status == null || c.Status == "active").ToListAsync();
+            var categoryMatches = categories
+                .SelectMany(category => new[]
+                {
+                    (Category: category, Phrase: ProductSearch.NormalizePhrase(category.Name)),
+                    (Category: category, Phrase: ProductSearch.NormalizePhrase(category.Slug))
+                })
+                .Where(candidate => ContainsPhrase(normalizedMessage, candidate.Phrase))
+                .OrderByDescending(candidate => candidate.Phrase.Length)
+                .ToList();
+            var matchedCategory = categoryMatches.Count > 0 ? categoryMatches[0].Category : null;
+            var isAccessoryRequest = ContainsPhrase(normalizedMessage, "phu kien")
+                || ContainsPhrase(normalizedMessage, "accessory")
+                || ContainsPhrase(normalizedMessage, "accessories");
+
+            var remainingQuery = normalizedMessage;
+            if (sizeMatchText.Length > 0)
+                remainingQuery = remainingQuery.Replace(sizeMatchText, " ", StringComparison.Ordinal);
+            if (categoryMatches.Count > 0)
+                remainingQuery = remainingQuery.Replace(categoryMatches[0].Phrase, " ", StringComparison.Ordinal);
+            if (isAccessoryRequest)
             {
-                foreach (var candidate in new[] { "ao", "quan", "vay", "dam", "denim" })
-                    if (folded.Contains(candidate)) { searchText = candidate; break; }
+                remainingQuery = remainingQuery
+                    .Replace("phu kien", " ", StringComparison.Ordinal)
+                    .Replace("accessory", " ", StringComparison.Ordinal)
+                    .Replace("accessories", " ", StringComparison.Ordinal);
             }
 
+            var searchText = string.Join(' ', remainingQuery.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Where(word => !ChatRequestWords.Contains(word)));
+            if (searchText.Length == 0 && matchedCategory is not null)
+                searchText = matchedCategory.Name;
+            if (searchText.Length == 0) searchText = null;
+            var categorySlug = matchedCategory?.Slug;
+            var categoryId = matchedCategory?.CategoryId;
+
             var page = await listing.ListAsync(new ProductListQuery(
-                searchText, null, [], [], [], null, null, false, "newest", 1, 6,
-                CategoryGroup: isAccessoryRequest ? CategoryGroups.Accessory : null));
+                searchText, categorySlug ?? categoryId?.ToString(), sizeTokens, [], [], null, null, false,
+                searchText is null ? "newest" : "relevance", 1, 6,
+                CategoryGroup: matchedCategory is null && isAccessoryRequest ? CategoryGroups.Accessory : null));
             var chatProductList = new List<ChatProduct>();
             foreach (var item in page.Items.Take(5))
             {
@@ -302,6 +344,10 @@ internal static class ProductEndpoints
             {
                 reply = $"Dựa trên số đo của bạn ({heightCm ?? '—'} cm / {weightKg ?? '—'} kg), mình đã thêm gợi ý size cho từng sản phẩm bên dưới.";
             }
+            else if (sizeTokens.Length > 0 && chatProducts.Length > 0)
+            {
+                reply = $"Mình tìm thấy một số sản phẩm có size {string.Join(", ", sizeTokens)} phù hợp:";
+            }
             else if (chatProducts.Length > 0)
             {
                 reply = searchText is null
@@ -312,7 +358,9 @@ internal static class ProductEndpoints
             }
             else
             {
-                reply = "Hiện mình chưa tìm thấy sản phẩm phù hợp. Bạn mô tả loại sản phẩm, ví dụ: áo sơ mi, váy, quần denim hoặc phụ kiện.";
+                reply = sizeTokens.Length > 0
+                    ? $"Hiện mình chưa tìm thấy sản phẩm có size {string.Join(", ", sizeTokens)} phù hợp. Bạn thử đổi kích cỡ nhé."
+                    : "Hiện mình chưa tìm thấy sản phẩm phù hợp. Bạn mô tả loại sản phẩm, ví dụ: áo sơ mi, váy, quần denim hoặc phụ kiện.";
             }
 
             return Results.Ok(new ChatResponse(reply, chatProducts, recommendation));
