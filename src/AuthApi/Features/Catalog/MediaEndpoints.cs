@@ -103,6 +103,57 @@ internal static partial class MediaEndpoints
                 Srcset(baseName, processed.Widths)!, processed.Warnings));
         }).RequireAuthorization();
 
+        app.MapPost("/api/customers/me/uploads/images", async (HttpContext context) =>
+        {
+            var (customer, error) = await currentUsers.ResolveAsync(context, UserRoles.Customer);
+            if (error is not null) return error;
+            const long maxEvidenceBytes = 5L * 1024 * 1024;
+            if (!context.Request.HasFormContentType ||
+                context.Request.ContentLength > maxEvidenceBytes + 64 * 1024)
+                return Invalid("Send a multipart form with a 'file' field of at most 5 MB.");
+
+            var form = await context.Request.ReadFormAsync(context.RequestAborted);
+            var file = form.Files.GetFile("file");
+            if (file is null || file.Length == 0 || file.Length > maxEvidenceBytes)
+                return Invalid("Provide an image file of at most 5 MB.");
+
+            byte[] data;
+            await using (var stream = file.OpenReadStream())
+            {
+                using var buffer = new MemoryStream((int)file.Length);
+                await stream.CopyToAsync(buffer, context.RequestAborted);
+                data = buffer.ToArray();
+            }
+
+            var baseName = Guid.NewGuid().ToString("N");
+            ProcessedImage processed;
+            try
+            {
+                processed = await Task.Run(() => ImageProcessor.ProcessEvidence(data, uploadFolder, baseName), context.RequestAborted);
+            }
+            catch (ImageRejectedException rejected)
+            {
+                return Invalid(rejected.Message);
+            }
+
+            var document = new MediaDocument
+            {
+                MediaId = await counters.NextAsync("media"), File = baseName, Width = processed.Width,
+                Height = processed.Height, Widths = processed.Widths, OriginalFormat = processed.Format,
+                OriginalBytes = processed.OriginalBytes, UploadedBy = customer!.UserId, CreatedAt = DateTime.UtcNow
+            };
+            await media.InsertOneAsync(document);
+
+            var url = UrlFor(baseName);
+            return Results.Created(url, new
+            {
+                url,
+                mediaId = document.MediaId,
+                width = document.Width,
+                height = document.Height
+            });
+        }).RequireAuthorization();
+
         app.MapGet("/api/media/{fileName}", (string fileName, HttpContext context) =>
         {
             if (!FileNamePattern().IsMatch(fileName)) return Results.NotFound();

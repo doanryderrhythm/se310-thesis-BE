@@ -27,6 +27,7 @@ internal sealed class CustomerReturnDocument
     [BsonElement("status")] public string Status { get; set; } = ReturnStatuses.Requested;
     [BsonElement("reason")] public string Reason { get; set; } = string.Empty;
     [BsonElement("description")] public string? Description { get; set; }
+    [BsonElement("evidence_media_ids")] public List<long> EvidenceMediaIds { get; set; } = [];
     [BsonElement("items")] public List<ReturnItemDocument> Items { get; set; } = [];
     [BsonElement("estimated_refund")] public double EstimatedRefund { get; set; }
     [BsonElement("refund_amount")] public double? RefundAmount { get; set; }
@@ -66,7 +67,7 @@ internal sealed class ReturnEventDocument
 // ---- Requests --------------------------------------------------------------------------------
 
 internal sealed record ReturnItemInput(long? OrderItemId, int? Quantity);
-internal sealed record CreateReturnRequest(string? OrderCode, string? Reason, string? Description, ReturnItemInput[]? Items);
+internal sealed record CreateReturnRequest(string? OrderCode, string? Reason, string? Description, ReturnItemInput[]? Items, long[]? EvidenceMediaIds);
 internal sealed record ReturnTransitionRequest(string? Action, string? Reason, string? Note, string? RefundReference);
 
 // ---- Responses -------------------------------------------------------------------------------
@@ -76,6 +77,7 @@ internal sealed record ReturnItemResponse(
     double UnitPrice, double AllocatedDiscount, double EstimatedRefund);
 
 internal sealed record ReturnEventResponse(string Status, string? Note, string? Actor, DateTime At);
+internal sealed record ReturnEvidenceResponse(long MediaId, string Url);
 internal sealed record ReturnCustomerResponse(long UserId, string? FullName, string? Phone);
 internal sealed record ReturnActionOption(string Action, bool RequiresReason, bool RequiresRefundReference);
 
@@ -83,7 +85,8 @@ internal sealed record ReturnDetailResponse(
     long ReturnId, string ReturnCode, string OrderCode, string Status, string Reason, string? Description,
     ReturnItemResponse[] Items, double EstimatedRefund, double? RefundAmount, string? RefundReference,
     string? RejectReason, DateTime RequestedAt, DateTime UpdatedAt, DateTime? RefundedAt,
-    ReturnEventResponse[] Events, ReturnCustomerResponse? Customer, ReturnActionOption[] AllowedActions);
+    ReturnEventResponse[] Events, ReturnCustomerResponse? Customer, ReturnActionOption[] AllowedActions,
+    ReturnEvidenceResponse[]? EvidenceImages = null);
 
 internal sealed record ReturnListItem(
     long ReturnId, string ReturnCode, string OrderCode, string Status, int ItemCount, double EstimatedRefund,

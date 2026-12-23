@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using AuthApi.Common;
 using AuthApi.Data;
+using AuthApi.Features.Catalog;
 using AuthApi.Features.Inventory;
 using AuthApi.Features.Notifications;
 using AuthApi.Features.Orders;
@@ -19,6 +20,7 @@ internal sealed class ReturnService(
     private readonly IMongoCollection<OrderDocument> orders = db.GetCollection<OrderDocument>("orders");
     private readonly IMongoCollection<OrderItemDocument> orderItems = db.GetCollection<OrderItemDocument>("order_items");
     private readonly IMongoCollection<User> users = db.GetCollection<User>("users");
+    private readonly IMongoCollection<MediaDocument> media = db.GetCollection<MediaDocument>("media");
 
     public static async Task SetupAsync(IMongoDatabase db, CounterService counters)
     {
@@ -110,6 +112,16 @@ internal sealed class ReturnService(
     {
         var returnable = (await ReturnableAsync(userId, order.OrderCode))!;
         if (!returnable.Eligible) return (null, Results.Conflict(new { message = returnable.IneligibleReason }));
+        var evidenceIds = (r.EvidenceMediaIds ?? []).Distinct().ToArray();
+        if (evidenceIds.Length > 5)
+            return (null, Results.ValidationProblem(new Dictionary<string, string[]> { ["evidenceMediaIds"] = ["At most 5 evidence images are allowed."] }));
+        if (evidenceIds.Length > 0)
+        {
+            var evidence = await media.Find(Builders<MediaDocument>.Filter.In(m => m.MediaId, evidenceIds)).ToListAsync();
+            if (evidence.Count != evidenceIds.Length ||
+                evidence.Any(m => m.UploadedBy != userId))
+                return (null, Results.ValidationProblem(new Dictionary<string, string[]> { ["evidenceMediaIds"] = ["Only uploaded evidence images belonging to this account are allowed."] }));
+        }
         var byId = returnable.Items.ToDictionary(i => i.OrderItemId);
         var itemErrors = new List<string>();
         foreach (var (itemId, quantity) in requested)
@@ -138,7 +150,7 @@ internal sealed class ReturnService(
         var created = new CustomerReturnDocument
         {
             ReturnId = id, ReturnCode = $"RTN-{id}", OrderId = order.OrderId, OrderCode = order.OrderCode, UserId = userId,
-            Status = ReturnStatuses.Requested, Reason = r.Reason!, Description = description, Items = items,
+            Status = ReturnStatuses.Requested, Reason = r.Reason!, Description = description, EvidenceMediaIds = evidenceIds.ToList(), Items = items,
             EstimatedRefund = items.Sum(i => i.EstimatedRefund), RequestedAt = now, UpdatedAt = now,
             Events = [new ReturnEventDocument { Status = ReturnStatuses.Requested, Note = description, ActorId = userId, At = now }]
         };
@@ -336,6 +348,10 @@ internal sealed class ReturnService(
     private async Task<ReturnDetailResponse> ToDetailAsync(CustomerReturnDocument r, bool includeCustomer)
     {
         var people = await CustomersAsync([r.UserId, .. r.Events.Where(e => e.ActorId is not null).Select(e => e.ActorId!.Value)]);
+        var evidence = r.EvidenceMediaIds.Count == 0
+            ? []
+            : await media.Find(Builders<MediaDocument>.Filter.In(m => m.MediaId, r.EvidenceMediaIds)).ToListAsync();
+        var evidenceById = evidence.ToDictionary(m => m.MediaId);
         return new ReturnDetailResponse(r.ReturnId, r.ReturnCode, r.OrderCode, r.Status, r.Reason, r.Description,
             r.Items.Select(i => new ReturnItemResponse(i.OrderItemId, i.ProductName, i.Sku, i.Size, i.Color, i.Quantity,
                 i.UnitPrice, i.AllocatedDiscount, i.EstimatedRefund)).ToArray(),
@@ -343,7 +359,10 @@ internal sealed class ReturnService(
             r.Events.Select(e => new ReturnEventResponse(e.Status, e.Note,
                 e.ActorId is { } a && a != r.UserId ? people.GetValueOrDefault(a)?.FullName : null, e.At)).ToArray(),
             includeCustomer ? new ReturnCustomerResponse(r.UserId, people.GetValueOrDefault(r.UserId)?.FullName, people.GetValueOrDefault(r.UserId)?.Phone) : null,
-            includeCustomer ? ActionsFor(r.Status) : []);
+            includeCustomer ? ActionsFor(r.Status) : [],
+            r.EvidenceMediaIds.Where(evidenceById.ContainsKey)
+                .Select(id => new ReturnEvidenceResponse(id, MediaEndpoints.UrlFor(evidenceById[id].File)))
+                .ToArray());
     }
 
     private async Task NotifyAsync(CustomerReturnDocument r, string to, string? reason)

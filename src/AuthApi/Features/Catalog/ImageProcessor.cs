@@ -119,6 +119,61 @@ internal static class ImageProcessor
         }
     }
 
+    /// <summary>Processes evidence images without applying the stricter product-photo dimensions.</summary>
+    public static ProcessedImage ProcessEvidence(byte[] data, string folder, string baseName)
+    {
+        var format = Detect(data) ?? throw new ImageRejectedException("Only JPEG, PNG or WebP images are accepted.");
+
+        using var skData = SKData.CreateCopy(data);
+        using var codec = SKCodec.Create(skData)
+            ?? throw new ImageRejectedException("The file is not a readable image.");
+        var info = codec.Info;
+        if ((long)info.Width * info.Height > ImageStandard.MaxPixels)
+            throw new ImageRejectedException("The image has more than 40 megapixels.");
+
+        var origin = codec.EncodedOrigin;
+        var pixelInfo = new SKImageInfo(info.Width, info.Height, SKColorType.Rgba8888, SKAlphaType.Premul);
+        using var source = new SKBitmap(pixelInfo);
+        if (codec.GetPixels(pixelInfo, source.GetPixels()) != SKCodecResult.Success)
+            throw new ImageRejectedException("The file is truncated or corrupt.");
+        var swap = origin is SKEncodedOrigin.LeftTop or SKEncodedOrigin.RightTop
+            or SKEncodedOrigin.RightBottom or SKEncodedOrigin.LeftBottom;
+        var width = swap ? source.Height : source.Width;
+        var height = swap ? source.Width : source.Height;
+        if (width < 1 || height < 1)
+            throw new ImageRejectedException("The image has invalid dimensions.");
+
+        using var image = SKImage.FromBitmap(source);
+        var scale = Math.Min(1.0, (double)ImageStandard.MaxMasterSide / Math.Max(width, height));
+        var masterWidth = (int)Math.Round(width * scale);
+        var masterHeight = (int)Math.Round(height * scale);
+        var written = new List<string>();
+        try
+        {
+            using (var master = Render(image, source.Width, source.Height, origin, masterWidth, masterHeight))
+                Save(master, Path.Combine(folder, $"{baseName}.webp"), 85, written);
+
+            var widths = new List<int>();
+            foreach (var target in ImageStandard.Widths)
+            {
+                if (target >= masterWidth) continue;
+                var targetHeight = (int)Math.Round((double)masterHeight * target / masterWidth);
+                using var small = Render(image, source.Width, source.Height, origin, target, targetHeight);
+                Save(small, Path.Combine(folder, $"{baseName}-w{target}.webp"), 80, written);
+                widths.Add(target);
+            }
+            return new ProcessedImage(baseName, masterWidth, masterHeight, widths, format, data.Length, []);
+        }
+        catch
+        {
+            foreach (var file in written)
+            {
+                try { File.Delete(file); } catch (IOException) { }
+            }
+            throw;
+        }
+    }
+
     public static string[] Warnings(int width, int height)
     {
         var warnings = new List<string>();
