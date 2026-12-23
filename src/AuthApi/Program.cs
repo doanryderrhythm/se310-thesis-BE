@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
 using AuthApi.Features.Admin;
+using AuthApi.Features.Auth;
 using AuthApi.Features.Carts;
 using AuthApi.Features.Catalog;
 using AuthApi.Features.Customers;
@@ -64,6 +65,19 @@ builder.Services
             ClockSkew = TimeSpan.FromSeconds(30)
         };
     });
+var configuredOrigins = builder.Configuration["Cors:AllowedOrigins"];
+var allowedOrigins = string.IsNullOrWhiteSpace(configuredOrigins)
+    ? ["http://localhost:5173", "http://127.0.0.1:5173"]
+    : configuredOrigins.Split([';', ','], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        if (allowedOrigins.Length > 0)
+            policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod();
+    });
+});
 builder.Services.AddAuthorization();
 
 // Brute-force guard for login/register: a fixed window per client address. 0 turns it off
@@ -97,6 +111,32 @@ await users.Indexes.CreateOneAsync(new CreateIndexModel<User>(
 await InitializeUserCounterAsync(users, counters);
 await InitializeAddressCounterAsync(deliveryAddresses, counters);
 
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        var feature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+        var exception = feature?.Error;
+        if (exception is BadHttpRequestException badRequest)
+        {
+            app.Logger.LogWarning(badRequest, "Bad HTTP request for {Method} {Path}.",
+                context.Request.Method, context.Request.Path);
+            await Results.Problem(
+                title: "Bad Request",
+                detail: app.Environment.IsDevelopment() ? badRequest.Message : "Invalid request payload.",
+                statusCode: StatusCodes.Status400BadRequest).ExecuteAsync(context);
+            return;
+        }
+
+        app.Logger.LogError(exception, "Unhandled exception for {Method} {Path}.",
+            context.Request.Method, context.Request.Path);
+        await Results.Problem(
+            title: "Internal Server Error",
+            detail: app.Environment.IsDevelopment() ? exception?.ToString() : "An unexpected error occurred.",
+            statusCode: StatusCodes.Status500InternalServerError).ExecuteAsync(context);
+    });
+});
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -113,17 +153,38 @@ await MediaEndpoints.SetupAsync(mongoDatabase, counterService);
 await SupplierService.SetupAsync(mongoDatabase, counterService);
 await GoodsReceiptService.SetupAsync(mongoDatabase, counterService);
 await ReturnService.SetupAsync(mongoDatabase, counterService);
+await PasswordResetService.SetupAsync(mongoDatabase, counterService);
 var notificationService = new NotificationService(mongoDatabase, counterService);
 var voucherIssuer = new VoucherIssuer(
     mongoDatabase, counterService, notificationService, app.Services.GetRequiredService<EmailQueue>(), app.Logger);
 var accountService = new AuthApi.Features.Auth.AccountService(users, counters);
+var currentUserService = new AuthApi.Security.CurrentUserService(users);
+
+app.MapGet("/health", async (CancellationToken cancellationToken) =>
+{
+    using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+    timeoutCts.CancelAfter(TimeSpan.FromSeconds(3));
+    try
+    {
+        await mongoDatabase.RunCommandAsync<BsonDocument>(
+            new BsonDocument("ping", 1),
+            cancellationToken: timeoutCts.Token);
+        return Results.Ok(new { status = "ok", database = "connected" });
+    }
+    catch (Exception exception)
+    {
+        app.Logger.LogWarning(exception, "Health check failed: MongoDB ping failed.");
+        return Results.Json(
+            new { status = "unhealthy" },
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}).AllowAnonymous();
+
 app.MapGet("/api/auth/me", async (HttpContext context) =>
 {
-    if (!long.TryParse(context.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
-        return Results.Unauthorized();
-    var user = await users.Find(u => u.UserId == id).FirstOrDefaultAsync();
-    if (user is null || user.Status != "active") return Results.Unauthorized();
-    return Results.Ok(new { userId = user.UserId, user.FullName, user.Phone, user.Email,
+    var (user, error) = await currentUserService.ResolveAnyActiveAsync(context);
+    if (error is not null) return error;
+    return Results.Ok(new { userId = user!.UserId, user.FullName, user.Phone, user.Email,
         user.Role, user.CreatedAt, user.UpdatedAt });
 }).RequireAuthorization();
 
@@ -187,11 +248,11 @@ app.MapPost("/api/auth/login", async (LoginRequest request) =>
     return Results.Ok(CreateAuthResponse(user, tokenKey));
 }).RequireRateLimiting("auth");
 
-// Change the password of the signed-in account (customer or admin). Tokens issued before the change stop
+// Change the password of the signed-in account (customer, staff, or admin). Tokens issued before the change stop
 // working; the response carries a fresh one for this session.
-async Task<IResult> ChangePasswordAsync(HttpContext context, string role, ChangePasswordRequest request)
+async Task<IResult> ChangePasswordAsync(HttpContext context, ChangePasswordRequest request, params string[] allowedRoles)
 {
-    var (user, error) = await new AuthApi.Security.CurrentUserService(users).ResolveAsync(context, role);
+    var (user, error) = await currentUserService.ResolveAsync(context, allowedRoles);
     if (error is not null) return error;
 
     var errors = new Dictionary<string, string[]>();
@@ -207,18 +268,26 @@ async Task<IResult> ChangePasswordAsync(HttpContext context, string role, Change
         return Results.ValidationProblem(new Dictionary<string, string[]> { ["currentPassword"] = ["Current password is incorrect."] });
 
     var now = DateTime.UtcNow;
+    var prevChangedSeconds = user.PasswordChangedAt is { } prev
+        ? new DateTimeOffset(DateTime.SpecifyKind(prev, DateTimeKind.Utc), TimeSpan.Zero).ToUnixTimeSeconds()
+        : 0L;
+    // Advance PasswordChangedAt to the next whole second so tokens issued earlier in the same second fail iat < PasswordChangedAt.
+    var changedAtSeconds = Math.Max(new DateTimeOffset(now, TimeSpan.Zero).ToUnixTimeSeconds() + 1, prevChangedSeconds + 1);
+    var changedAt = DateTimeOffset.FromUnixTimeSeconds(changedAtSeconds).UtcDateTime;
     user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword!, workFactor: 12);
-    user.PasswordChangedAt = now;
+    user.PasswordChangedAt = changedAt;
     await users.UpdateOneAsync(candidate => candidate.UserId == user.UserId,
         Builders<User>.Update.Set(candidate => candidate.PasswordHash, user.PasswordHash)
-            .Set(candidate => candidate.PasswordChangedAt, now).Set(candidate => candidate.UpdatedAt, now));
-    return Results.Ok(CreateAuthResponse(user, tokenKey));
+            .Set(candidate => candidate.PasswordChangedAt, changedAt).Set(candidate => candidate.UpdatedAt, now));
+    return Results.Ok(CreateAuthResponse(user, tokenKey, changedAtSeconds));
 }
 
 app.MapPost("/api/customers/me/password", (HttpContext context, ChangePasswordRequest request) =>
-    ChangePasswordAsync(context, "customer", request)).RequireAuthorization().RequireRateLimiting("auth");
+    ChangePasswordAsync(context, request, AuthApi.Security.UserRoles.Customer)).RequireAuthorization().RequireRateLimiting("auth");
 app.MapPost("/api/admin/me/password", (HttpContext context, ChangePasswordRequest request) =>
-    ChangePasswordAsync(context, "admin", request)).RequireAuthorization().RequireRateLimiting("auth");
+    ChangePasswordAsync(context, request, AuthApi.Security.UserRoles.Backoffice)).RequireAuthorization().RequireRateLimiting("auth");
+app.MapPasswordResetEndpoints(new PasswordResetService(
+    mongoDatabase, counterService, app.Services.GetRequiredService<EmailQueue>()));
 
 app.MapGet("/api/products/search", async (string? name, long? categoryId) =>
 {
@@ -418,16 +487,25 @@ static async Task InitializeAddressCounterAsync(
     }
 }
 
-static AuthResponse CreateAuthResponse(User user, SymmetricSecurityKey tokenKey)
+static AuthResponse CreateAuthResponse(User user, SymmetricSecurityKey tokenKey, long? minIssuedAtSeconds = null)
 {
-    var expiresAt = DateTime.UtcNow.AddHours(1);
+    var now = DateTimeOffset.UtcNow;
+    var expiresAt = now.UtcDateTime.AddHours(1);
+    var issuedAtSeconds = now.ToUnixTimeSeconds();
+    if (user.PasswordChangedAt is { } changedAt)
+    {
+        var changedAtSeconds = new DateTimeOffset(DateTime.SpecifyKind(changedAt, DateTimeKind.Utc), TimeSpan.Zero).ToUnixTimeSeconds();
+        if (issuedAtSeconds < changedAtSeconds) issuedAtSeconds = changedAtSeconds;
+    }
+    if (minIssuedAtSeconds is { } min && issuedAtSeconds < min) issuedAtSeconds = min;
+
     var claims = new[]
     {
         new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
         new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
         new Claim(ClaimTypes.Name, user.FullName),
         new Claim(ClaimTypes.Role, user.Role),
-        new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+        new Claim(JwtRegisteredClaimNames.Iat, issuedAtSeconds.ToString(), ClaimValueTypes.Integer64)
     };
     var token = new JwtSecurityToken(
         issuer: "se310-thesis-BE",
@@ -809,3 +887,5 @@ internal sealed class InventoryDocument
     [BsonIgnoreIfNull]
     public double? AverageCost { get; set; }
 }
+
+public partial class Program { }

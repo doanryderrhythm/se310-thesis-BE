@@ -27,12 +27,21 @@ internal sealed class PurchaseService(
     public async Task<(PurchaseResponse? Response, IResult? Error)> PurchaseAsync(
         long userId, PurchaseRequest request, string? idempotencyKey)
     {
-        if (!string.IsNullOrWhiteSpace(idempotencyKey))
+        idempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey.Trim();
+        if (idempotencyKey is { Length: > 128 })
+        {
+            return (null, Results.ValidationProblem(new Dictionary<string, string[]>
+            {
+                ["idempotencyKey"] = ["Idempotency-Key must be at most 128 characters."]
+            }));
+        }
+
+        if (idempotencyKey is not null)
         {
             var existing = await orders.Find(o =>
                 o.UserId == userId && o.IdempotencyKey == idempotencyKey).FirstOrDefaultAsync();
             if (existing is not null)
-                return (await BuildResponseAsync(existing), null);
+                return (await BuildWinnerResponseAsync(existing), null);
         }
 
         var (response, error) = await PlaceAsync(userId, request, idempotencyKey);
@@ -115,8 +124,8 @@ internal sealed class PurchaseService(
         if (errors.Count > 0) return (null, Results.ValidationProblem(errors));
 
         var bundle = await catalog.LoadForVariantsAsync(requested.Keys.ToArray());
-        var snapshots = new List<(long VariantId, long ProductId, string? ProductName, string? Sku,
-            string? Size, string? Color, int Quantity, double UnitPrice, double LineTotal)>();
+        var snapshots = new List<(long VariantId, long ProductId, long CategoryId, string? ProductName, string? Sku,
+            string? ImageUrl, string? Size, string? Color, int Quantity, double UnitPrice, double Gross)>();
         foreach (var (variantId, quantity) in requested)
         {
             if (!bundle.VariantsById.TryGetValue(variantId, out var variant)
@@ -139,8 +148,9 @@ internal sealed class PurchaseService(
             if (price is null)
                 return (null, Results.Conflict(new { message = $"Variant {variantId} has no valid price." }));
             bundle.Colors.TryGetValue(variant.ColorId, out var color);
-            snapshots.Add((variantId, variant.ProductId, product.Name, variant.Sku,
-                bundle.SizeNames.GetValueOrDefault(variant.SizeId), color?.Name,
+            var imageUrl = PickSnapshotImageUrl(bundle.ImagesByProduct.GetValueOrDefault(variant.ProductId), variant.ColorId);
+            snapshots.Add((variantId, variant.ProductId, product.CategoryId, product.Name, variant.Sku,
+                imageUrl, bundle.SizeNames.GetValueOrDefault(variant.SizeId), color?.Name,
                 quantity, price.Value, price.Value * quantity));
         }
 
@@ -152,19 +162,16 @@ internal sealed class PurchaseService(
             return (null, Results.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [quote.ItemsError] }));
         if (quote.CouponError is not null)
             return (null, Results.ValidationProblem(new Dictionary<string, string[]> { ["couponCode"] = [quote.CouponError] }));
-        var subtotal = snapshots.Sum(s => s.LineTotal);
+        var subtotal = snapshots.Sum(s => s.Gross);
         var discount = quote.Quote?.DiscountAmount ?? 0;
         var shippingFee = quote.Quote?.ShippingFee ?? (subtotal >= CheckoutPricing.FreeShippingThreshold ? 0 : CheckoutPricing.ShippingFee);
         var shippingDiscount = quote.Quote?.ShippingDiscount ?? 0;
         var total = subtotal - discount + shippingFee - shippingDiscount;
-        // Split the discount over the lines; the last line takes the rounding rest so the parts add up.
-        var lineDiscounts = new double[snapshots.Count];
-        for (var i = 0; i < snapshots.Count && discount > 0; i++)
-        {
-            lineDiscounts[i] = i == snapshots.Count - 1
-                ? Math.Clamp(discount - lineDiscounts.Sum(), 0, snapshots[i].LineTotal)
-                : Math.Round(snapshots[i].LineTotal / subtotal * discount, MidpointRounding.AwayFromZero);
-        }
+        var itemAllocations = OrderPricing.AllocateItemDiscounts(
+            snapshots.Select(s => (s.VariantId, s.CategoryId, s.Gross)).ToArray(),
+            discount,
+            quote.Quote?.Coupon.AppliesTo,
+            quote.Quote?.Coupon.CategoryIds);
 
         var now = DateTime.UtcNow;
         var orderId = await counters.NextAsync("orders");
@@ -191,11 +198,12 @@ internal sealed class PurchaseService(
             Subtotal = subtotal,
             DiscountAmount = discount,
             ShippingFee = shippingFee,
+            ShippingDiscount = shippingDiscount,
             TotalAmount = total,
             CustomerNote = note,
             PlacedAt = now,
             UpdatedAt = now,
-            IdempotencyKey = string.IsNullOrWhiteSpace(idempotencyKey) ? null : idempotencyKey
+            IdempotencyKey = idempotencyKey
         };
 
         var reserved = new List<(long VariantId, int Quantity)>();
@@ -226,9 +234,11 @@ internal sealed class PurchaseService(
         {
             await orders.InsertOneAsync(order);
             inserted = true;
-            var itemDocuments = new List<OrderItemDocument>();
-            foreach (var (line, lineDiscount) in snapshots.Zip(lineDiscounts))
+            var itemDocuments = new List<OrderItemDocument>(snapshots.Count);
+            for (var i = 0; i < snapshots.Count; i++)
             {
+                var line = snapshots[i];
+                var (itemDiscount, lineTotal) = itemAllocations[i];
                 itemDocuments.Add(new OrderItemDocument
                 {
                     OrderItemId = await counters.NextAsync("order_items"),
@@ -237,12 +247,13 @@ internal sealed class PurchaseService(
                     ProductId = line.ProductId,
                     ProductNameSnapshot = line.ProductName,
                     SkuSnapshot = line.Sku,
+                    ImageUrlSnapshot = line.ImageUrl,
                     SizeSnapshot = line.Size,
                     ColorSnapshot = line.Color,
                     Quantity = line.Quantity,
                     UnitPrice = line.UnitPrice,
-                    DiscountAmount = lineDiscount,
-                    LineTotal = line.LineTotal - lineDiscount // what the customer pays for the line
+                    DiscountAmount = itemDiscount,
+                    LineTotal = lineTotal
                 });
             }
             await orderItems.InsertManyAsync(itemDocuments);
@@ -285,13 +296,41 @@ internal sealed class PurchaseService(
         return (await BuildResponseAsync(order), null);
     }
 
+    private static string? PickSnapshotImageUrl(ProductImageDocument[]? productImages, long colorId)
+    {
+        if (productImages is not { Length: > 0 }) return null;
+        var ordered = productImages
+            .Where(i => !string.IsNullOrWhiteSpace(i.ImageUrl))
+            .OrderBy(i => i.SortOrder ?? int.MaxValue)
+            .ThenBy(i => i.ImageId)
+            .ToArray();
+        if (ordered.Length == 0) return null;
+
+        var match = ordered.FirstOrDefault(i => i.ColorId == colorId)
+            ?? ordered.FirstOrDefault(i => i.IsPrimary == true)
+            ?? ordered[0];
+        return match.ImageUrl;
+    }
+
+    private async Task<PurchaseResponse> BuildWinnerResponseAsync(OrderDocument existing)
+    {
+        for (var attempt = 0; attempt < 5; attempt++)
+        {
+            var response = await BuildResponseAsync(existing);
+            if (response.Items.Length > 0) return response;
+            await Task.Delay(25);
+        }
+        return await BuildResponseAsync(existing);
+    }
+
     private async Task<PurchaseResponse> BuildResponseAsync(OrderDocument order)
     {
         var lines = await orderItems.Find(i => i.OrderId == order.OrderId).SortBy(i => i.OrderItemId).ToListAsync();
+        var shippingDiscount = OrderPricing.ResolveShippingDiscount(
+            order.Subtotal, order.DiscountAmount, order.ShippingFee, order.ShippingDiscount, order.TotalAmount);
         return new PurchaseResponse(
             order.OrderId, order.OrderCode, order.Status, order.PlacedAt,
-            order.Subtotal, order.DiscountAmount, order.ShippingFee,
-            Math.Max(0, order.ShippingFee - (order.TotalAmount - order.Subtotal + order.DiscountAmount)),
+            order.Subtotal, order.DiscountAmount, order.ShippingFee, shippingDiscount,
             order.TotalAmount, order.PaymentMethod ?? PaymentMethods.Cod,
             order.PaymentStatus ?? (order.PaymentMethod == PaymentMethods.Cod ? PaymentStatuses.Unpaid : PaymentStatuses.Pending),
             order.RecipientName ?? string.Empty, order.RecipientPhone ?? string.Empty,

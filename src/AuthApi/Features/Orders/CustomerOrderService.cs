@@ -187,10 +187,12 @@ internal sealed class CustomerOrderService(IMongoDatabase db, AdminOrderService 
         var transferDue = bank is not null && o.PaymentMethod == PaymentMethods.BankTransfer
             && o.PaymentStatus == PaymentStatuses.Pending && o.Status != OrderStatuses.Cancelled;
 
+        var shippingDiscount = OrderPricing.ResolveShippingDiscount(
+            o.Subtotal, o.DiscountAmount, o.ShippingFee, o.ShippingDiscount, o.TotalAmount);
         return new CustomerOrderDetail(
             o.OrderId, o.OrderCode, o.Status, o.PlacedAt, o.DeliveredAt, o.RecipientName, o.RecipientPhone,
             o.ShippingAddressLine, o.ShippingWard, o.ShippingDistrict, o.ShippingProvince, o.ShippingPostalCode,
-            o.Subtotal, o.DiscountAmount, o.ShippingFee, o.TotalAmount, couponCode, o.PaymentMethod, o.PaymentStatus,
+            o.Subtotal, o.DiscountAmount, o.ShippingFee, shippingDiscount, o.TotalAmount, couponCode, o.PaymentMethod, o.PaymentStatus,
             o.PaidAt, o.CustomerNote, o.CancelReason, o.Carrier, o.TrackingCode,
             lines.Select(i => new CustomerOrderItem(i.OrderItemId, i.VariantId, i.ProductId, i.ProductNameSnapshot,
                 ImageOf(i, imageByProduct), i.SkuSnapshot, i.SizeSnapshot, i.ColorSnapshot, i.Quantity, i.UnitPrice,

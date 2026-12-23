@@ -14,7 +14,7 @@ internal static class AdminInventoryEndpoints
 
         group.MapGet("", async (HttpContext c, string? q, bool? lowStock, string? status, int? page, int? pageSize) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             if (status is not (null or "" or "active" or "hidden"))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["status"] = ["Status must be active or hidden."] });
@@ -24,7 +24,7 @@ internal static class AdminInventoryEndpoints
 
         group.MapGet("/{variantId:long}", async (HttpContext c, long variantId) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             var row = await inventory.GetAsync(variantId);
             return row is null ? Results.NotFound() : Results.Ok(row);
@@ -48,7 +48,7 @@ internal static class AdminInventoryEndpoints
 
         group.MapGet("/{variantId:long}/movements", async (HttpContext c, long variantId, int? page, int? pageSize) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             var bad = Paging.TryGet(page, pageSize, out var p, out var ps);
             if (bad is not null) return bad;

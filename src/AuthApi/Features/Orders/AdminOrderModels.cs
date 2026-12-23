@@ -24,7 +24,7 @@ internal sealed record AdminOrderDetail(
     DateTime? DeliveredAt, OrderCustomerResponse Customer,
     string? RecipientName, string? RecipientPhone, string? ShippingAddressLine, string? ShippingWard,
     string? ShippingDistrict, string? ShippingProvince, string? ShippingPostalCode,
-    double Subtotal, double DiscountAmount, double ShippingFee, double TotalAmount,
+    double Subtotal, double DiscountAmount, double ShippingFee, double ShippingDiscount, double TotalAmount,
     string? PaymentMethod, string? PaymentStatus, DateTime? PaidAt, DateTime? RefundedAt,
     string? CustomerNote, string? CancelReason, string? Carrier, string? TrackingCode,
     string? ReturnInspection, long? CouponId,

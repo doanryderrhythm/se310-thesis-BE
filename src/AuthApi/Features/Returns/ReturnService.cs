@@ -73,6 +73,7 @@ internal sealed class ReturnService(
         var order = string.IsNullOrWhiteSpace(r.OrderCode) ? null
             : await orders.Find(o => o.OrderCode == r.OrderCode.Trim() && o.UserId == userId).FirstOrDefaultAsync();
         if (order is null) errors["orderCode"] = ["Order not found."];
+
         if (errors.Count > 0) return (null, Results.ValidationProblem(errors));
 
         // Serialize requests per order so two concurrent requests cannot exceed the bought quantity.
@@ -131,17 +132,19 @@ internal sealed class ReturnService(
         }
         if (itemErrors.Count > 0) return (null, Results.ValidationProblem(new Dictionary<string, string[]> { ["items"] = [.. itemErrors] }));
 
+        var alreadyRefundedByItem = await ReturnedRefundsAsync(order.OrderId);
         var lines = (await orderItems.Find(i => i.OrderId == order.OrderId).ToListAsync()).ToDictionary(i => i.OrderItemId);
         var items = requested.Select(kv =>
         {
             var line = lines[kv.Key];
+            var alreadyRefunded = alreadyRefundedByItem.GetValueOrDefault(line.OrderItemId);
             return new ReturnItemDocument
             {
                 OrderItemId = line.OrderItemId, VariantId = line.VariantId, ProductName = line.ProductNameSnapshot,
                 Sku = line.SkuSnapshot, Size = line.SizeSnapshot, Color = line.ColorSnapshot, Quantity = kv.Value,
                 UnitPrice = line.UnitPrice,
                 AllocatedDiscount = Math.Round(line.DiscountAmount * kv.Value / line.Quantity, MidpointRounding.AwayFromZero),
-                EstimatedRefund = RefundFor(line, kv.Value)
+                EstimatedRefund = RefundFor(line, kv.Value, alreadyRefunded)
             };
         }).ToList();
 
@@ -322,19 +325,27 @@ internal sealed class ReturnService(
         }
     }
 
-    /// <summary>What the customer really paid for these units. Older orders stored <c>line_total</c> before the
+    /// <summary>What the customer really paid for the line. Older orders stored <c>line_total</c> before the
     /// discount, so it is capped at the discounted value and nobody is refunded more than they paid.</summary>
-    private static double RefundFor(OrderItemDocument line, int quantity)
-    {
-        if (line.Quantity == 0) return 0;
-        var paid = Math.Max(0, Math.Min(line.LineTotal, line.UnitPrice * line.Quantity - line.DiscountAmount));
-        return Math.Round(paid * quantity / line.Quantity, MidpointRounding.AwayFromZero);
-    }
+    private static double PaidFor(OrderItemDocument line) =>
+        Math.Max(0, Math.Min(line.LineTotal, line.UnitPrice * line.Quantity - line.DiscountAmount));
+
+    internal static double RefundFor(OrderItemDocument line, int quantity) =>
+        line.Quantity == 0 ? 0 : Math.Round(PaidFor(line) * quantity / line.Quantity, MidpointRounding.AwayFromZero);
+
+    internal static double RefundFor(OrderItemDocument line, int quantity, double alreadyRefunded) =>
+        Math.Min(RefundFor(line, quantity), Math.Max(0, PaidFor(line) - alreadyRefunded));
 
     private async Task<Dictionary<long, int>> ReturnedQuantitiesAsync(long orderId)
     {
         var active = await returns.Find(r => r.OrderId == orderId && r.Status != ReturnStatuses.Rejected).ToListAsync();
         return active.SelectMany(r => r.Items).GroupBy(i => i.OrderItemId).ToDictionary(g => g.Key, g => g.Sum(i => i.Quantity));
+    }
+
+    private async Task<Dictionary<long, double>> ReturnedRefundsAsync(long orderId)
+    {
+        var active = await returns.Find(r => r.OrderId == orderId && r.Status != ReturnStatuses.Rejected).ToListAsync();
+        return active.SelectMany(r => r.Items).GroupBy(i => i.OrderItemId).ToDictionary(g => g.Key, g => g.Sum(i => i.EstimatedRefund));
     }
 
     private async Task<Dictionary<long, User>> CustomersAsync(IEnumerable<long> userIds) =>

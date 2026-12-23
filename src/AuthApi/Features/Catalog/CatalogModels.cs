@@ -104,3 +104,5 @@ internal sealed record AdminProductDetail(
 internal sealed record UploadResponse(
     string Url, string FileName, long Size, long MediaId, int Width, int Height, double AspectRatio,
     string OriginalFormat, Dictionary<string, string> Srcset, string[] Warnings);
+
+internal sealed record EvidenceUploadResponse(long MediaId, string Url, int Width, int Height);

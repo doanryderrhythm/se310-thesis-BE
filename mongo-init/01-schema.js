@@ -123,7 +123,8 @@ const schema = [
     id: "media_id",
     fields: {
       media_id: "int", file: "string", width: "int", height: "int", widths: "array",
-      original_format: "string", original_bytes: "int", uploaded_by: "int", created_at: "date"
+      original_format: "string", original_bytes: "int",
+      uploaded_by: "int", created_at: "date"
     },
     required: ["media_id", "file"],
     indexes: []
@@ -283,8 +284,8 @@ const schema = [
       shipping_province_code: "int", shipping_district_code: "int",
       shipping_ward_code: "int",
       subtotal: "decimal", discount_amount: "decimal",
-      shipping_fee: "decimal", total_amount: "decimal",
-      customer_note: "string", cancel_reason: "string",
+      shipping_fee: "decimal", shipping_discount: "decimal", total_amount: "decimal",
+      customer_note: "string", cancel_reason: "string", idempotency_key: "string",
       placed_at: "date", updated_at: "date",
       delivered_at: "date", paid_at: "date", refunded_at: "date",
       carrier: "string", tracking_code: "string", return_inspection: "string"
@@ -303,7 +304,7 @@ const schema = [
       estimated_refund: "decimal", refund_amount: "decimal",
       refund_reference: "string", reject_reason: "string",
       assignee_id: "int", requested_at: "date", updated_at: "date",
-      refunded_at: "date", items: "array", events: "array"
+      refunded_at: "date", items: "array", events: "array", evidence_media_ids: "array"
     },
     required: ["return_id", "return_code", "order_id", "user_id"],
     indexes: ["order_id", "user_id"],
@@ -366,6 +367,16 @@ const schema = [
     },
     required: ["review_id", "product_id", "user_id"],
     indexes: ["product_id", "user_id", "order_item_id"]
+  },
+  {
+    name: "password_reset_tokens",
+    id: "reset_id",
+    fields: {
+      reset_id: "int", user_id: "int", token_hash: "string",
+      expires_at: "date", used_at: "date", attempts: "int", created_at: "date"
+    },
+    required: ["reset_id", "user_id", "token_hash", "expires_at", "attempts", "created_at"],
+    indexes: ["user_id"]
   }
 ];
 
@@ -397,6 +408,7 @@ for (const collection of schema) {
   };
   if (collection.name === "users") {
     validator.$jsonSchema.properties.phone.pattern = "^[0-9]{10}$";
+    validator.$jsonSchema.properties.role.enum = ["customer", "admin", "staff"];
   }
   const exists = db.getCollectionInfos({ name: collection.name }).length > 0;
 
@@ -428,6 +440,13 @@ for (const collection of schema) {
     db.getCollection(collection.name).createIndex(
       { [field]: 1 },
       { unique: true, name: `${field}_unique` }
+    );
+  }
+
+  if (collection.name === "password_reset_tokens") {
+    db.getCollection(collection.name).createIndex(
+      { expires_at: 1 },
+      { expireAfterSeconds: 0, name: "expires_at_ttl" }
     );
   }
 }

@@ -21,7 +21,8 @@ internal sealed record CustomerBankTransfer(string? BankName, string AccountNumb
 internal sealed record CustomerOrderDetail(
     long OrderId, string OrderCode, string Status, DateTime PlacedAt, DateTime? DeliveredAt,
     string? RecipientName, string? RecipientPhone, string? AddressLine, string? Ward, string? District,
-    string? Province, string? PostalCode, double Subtotal, double DiscountAmount, double ShippingFee, double TotalAmount,
+    string? Province, string? PostalCode, double Subtotal, double DiscountAmount, double ShippingFee,
+    double ShippingDiscount, double TotalAmount,
     string? CouponCode, string? PaymentMethod, string? PaymentStatus, DateTime? PaidAt, string? CustomerNote,
     string? CancelReason, string? Carrier, string? TrackingCode, CustomerOrderItem[] Items,
     CustomerTimelineEvent[] Timeline, DeliveryAttemptResponse[] DeliveryAttempts,
