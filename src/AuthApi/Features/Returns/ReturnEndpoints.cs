@@ -44,7 +44,7 @@ internal static class ReturnEndpoints
         var admin = app.MapGroup("/api/admin/returns").RequireAuthorization();
         admin.MapGet("", async (HttpContext c, string? status, string? q, string? from, string? to, int? page, int? pageSize) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             var errors = new Dictionary<string, string[]>();
             DateTime? fromUtc = null, toUtc = null;
@@ -70,19 +70,19 @@ internal static class ReturnEndpoints
         });
         admin.MapGet("/counts", async (HttpContext c) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             return error ?? Results.Ok(await returns.CountsAsync());
         });
         admin.MapGet("/{returnCode}", async (HttpContext c, string returnCode) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             var detail = await returns.GetAsync(returnCode);
             return detail is null ? Results.NotFound() : Results.Ok(detail);
         });
         admin.MapPost("/{returnCode}/transitions", async (HttpContext c, string returnCode, ReturnTransitionRequest request) =>
         {
-            var (admin_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (admin_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             var (detail, transitionError) = await returns.TransitionAsync(admin_!.UserId, returnCode, request);
             return transitionError ?? Results.Ok(detail);

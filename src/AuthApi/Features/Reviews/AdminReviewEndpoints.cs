@@ -36,7 +36,7 @@ internal static class AdminReviewEndpoints
         app.MapGet("/api/admin/reviews", async (HttpContext c, string? q, string? status, int? rating, long? productId,
             int? page, int? pageSize) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             var errors = new Dictionary<string, string[]>();
             if (status is not (null or "" or "published" or "hidden")) errors["status"] = ["Status must be published or hidden."];
@@ -68,7 +68,7 @@ internal static class AdminReviewEndpoints
         // Moderation only: the rating and comment written by the customer are never edited.
         app.MapPatch("/api/admin/reviews/{reviewId:long}/status", async (HttpContext c, long reviewId, ReviewStatusRequest r) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(c, UserRoles.Backoffice);
             if (error is not null) return error;
             if (r.Status is not ("published" or "hidden"))
                 return Results.ValidationProblem(new Dictionary<string, string[]> { ["status"] = ["Status must be published or hidden."] });

@@ -119,6 +119,10 @@ internal sealed class ReportService(IMongoDatabase db)
 
     // ---- Core computation ----------------------------------------------------------------------------
 
+    internal sealed record PlacedOrderMetric(DateTime PlacedAt, string Status);
+    internal sealed record DeliveredOrderMetric(long OrderId, DateTime DeliveredAt, double TotalAmount, double Subtotal, double DiscountAmount);
+    internal sealed record RefundMetric(DateTime RefundedAt, double RefundAmount);
+
     private sealed class Bucket
     {
         public int Orders, Delivered, Units, Cancelled;
@@ -131,18 +135,34 @@ internal sealed class ReportService(IMongoDatabase db)
         var fromUtc = VnTime.StartOfDayUtc(from);
         var toUtc = VnTime.StartOfDayUtc(to.AddDays(1));
 
-        var placed = await orders.Find(o => o.PlacedAt >= fromUtc && o.PlacedAt < toUtc)
-            .Project(o => new { o.PlacedAt, o.Status }).ToListAsync();
-        var delivered = await orders.Find(o => o.Status == OrderStatuses.Delivered && o.DeliveredAt >= fromUtc && o.DeliveredAt < toUtc)
-            .Project(o => new { o.OrderId, o.DeliveredAt, o.TotalAmount, o.Subtotal, o.DiscountAmount, o.ShippingFee }).ToListAsync();
+        var placed = (await orders.Find(o => o.PlacedAt >= fromUtc && o.PlacedAt < toUtc)
+            .Project(o => new { o.PlacedAt, o.Status }).ToListAsync())
+            .Select(o => new PlacedOrderMetric(o.PlacedAt, o.Status)).ToList();
+        var delivered = (await orders.Find(o => o.Status == OrderStatuses.Delivered && o.DeliveredAt >= fromUtc && o.DeliveredAt < toUtc)
+            .Project(o => new { o.OrderId, o.DeliveredAt, o.TotalAmount, o.Subtotal, o.DiscountAmount }).ToListAsync())
+            .Select(o => new DeliveredOrderMetric(o.OrderId, o.DeliveredAt!.Value, o.TotalAmount, o.Subtotal, o.DiscountAmount)).ToList();
         var deliveredIds = delivered.Select(o => o.OrderId).ToList();
         var unitsByOrder = (await orderItems.Aggregate()
             .Match(Builders<OrderItemDocument>.Filter.In(i => i.OrderId, deliveredIds))
             .Group<BsonDocument>(new BsonDocument { { "_id", "$order_id" }, { "n", new BsonDocument("$sum", "$quantity") } }).ToListAsync())
             .ToDictionary(r => r["_id"].ToInt64(), r => r["n"].ToInt32());
-        var refunds = await returns.Find(r => r.Status == ReturnStatuses.Refunded && r.RefundedAt >= fromUtc && r.RefundedAt < toUtc)
-            .Project(r => new { r.RefundedAt, r.RefundAmount }).ToListAsync();
+        var refunds = (await returns.Find(r => r.Status == ReturnStatuses.Refunded && r.RefundedAt >= fromUtc && r.RefundedAt < toUtc)
+            .Project(r => new { r.RefundedAt, r.RefundAmount }).ToListAsync())
+            .Select(r => new RefundMetric(r.RefundedAt!.Value, r.RefundAmount ?? 0)).ToList();
 
+        var (kpis, series) = AggregateSeries(from, to, groupBy, placed, delivered, unitsByOrder, refunds);
+        return (kpis, series, deliveredIds);
+    }
+
+    internal static (ReportKpis Kpis, ReportPoint[] Series) AggregateSeries(
+        DateOnly from,
+        DateOnly to,
+        string groupBy,
+        IReadOnlyList<PlacedOrderMetric> placed,
+        IReadOnlyList<DeliveredOrderMetric> delivered,
+        IReadOnlyDictionary<long, int> unitsByOrder,
+        IReadOnlyList<RefundMetric> refunds)
+    {
         // Pre-fill every bucket so periods without sales still show up as zeros.
         var points = new SortedDictionary<DateOnly, (VnTime.Period Period, Bucket Data)>();
         var byKey = new Dictionary<string, Bucket>();
@@ -164,17 +184,17 @@ internal sealed class ReportService(IMongoDatabase db)
         }
         foreach (var o in delivered)
         {
-            var bucket = At(o.DeliveredAt!.Value);
+            var bucket = At(o.DeliveredAt);
             bucket.Delivered++;
             bucket.Gross += o.TotalAmount;
             bucket.Merchandise += o.Subtotal - o.DiscountAmount;
-            bucket.Shipping += o.ShippingFee;
+            bucket.Shipping += OrderPricing.NetShippingRevenue(o.Subtotal, o.DiscountAmount, o.TotalAmount);
             bucket.Discount += o.DiscountAmount;
             bucket.Units += unitsByOrder.GetValueOrDefault(o.OrderId);
         }
-        foreach (var r in refunds) At(r.RefundedAt!.Value).Refund += r.RefundAmount ?? 0;
+        foreach (var r in refunds) At(r.RefundedAt).Refund += r.RefundAmount;
 
-        static double Average(double gross, int delivered) => delivered == 0 ? 0 : Math.Round(gross / delivered, 0);
+        static double Average(double gross, int deliveredCount) => deliveredCount == 0 ? 0 : Math.Round(gross / deliveredCount, 0);
         var series = points.Values.Select(p => new ReportPoint(
             p.Period.Key, p.Period.Label, p.Period.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             p.Period.End.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
@@ -187,7 +207,7 @@ internal sealed class ReportService(IMongoDatabase db)
             series.Sum(p => p.RefundAmount), series.Sum(p => p.NetRevenue), series.Sum(p => p.UnitsSold),
             series.Sum(p => p.MerchandiseRevenue), series.Sum(p => p.ShippingRevenue), series.Sum(p => p.DiscountAmount),
             Average(gross, deliveredCount), series.Sum(p => p.CancelledCount));
-        return (kpis, series, deliveredIds);
+        return (kpis, series);
     }
 
     private async Task<TopProductRow[]> TopProductsAsync(List<long> deliveredOrderIds, int take)

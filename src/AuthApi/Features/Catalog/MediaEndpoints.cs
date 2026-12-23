@@ -145,13 +145,8 @@ internal static partial class MediaEndpoints
             await media.InsertOneAsync(document);
 
             var url = UrlFor(baseName);
-            return Results.Created(url, new
-            {
-                url,
-                mediaId = document.MediaId,
-                width = document.Width,
-                height = document.Height
-            });
+            return Results.Created(url, new EvidenceUploadResponse(
+                document.MediaId, url, processed.Width, processed.Height));
         }).RequireAuthorization();
 
         app.MapGet("/api/media/{fileName}", (string fileName, HttpContext context) =>

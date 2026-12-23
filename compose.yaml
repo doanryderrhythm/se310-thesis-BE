@@ -59,10 +59,11 @@ services:
       Smtp__From: ${SMTP_FROM:-no-reply@themis.local}
       # Login/register attempts per minute per address (0 = no limit).
       RateLimit__AuthPerMinute: ${RATE_LIMIT_AUTH_PER_MINUTE:-20}
+      Cors__AllowedOrigins: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173;http://127.0.0.1:5173}
       # Shown on printed goods receipts and on GET /api/storefront/policies (bank transfer details).
       Store__Name: ${STORE_NAME:-Themis Fashion Studio}
-      Store__Address: ${STORE_ADDRESS:-}
-      Store__Phone: ${STORE_PHONE:-}
+      Store__Address: ${STORE_ADDRESS:-Khu phố 34, Phường Linh Xuân, Thành phố Hồ Chí Minh}
+      Store__Phone: ${STORE_PHONE:-0912345678}
       Store__BankName: ${STORE_BANK_NAME:-}
       Store__BankAccountNumber: ${STORE_BANK_ACCOUNT_NUMBER:-}
       Store__BankAccountName: ${STORE_BANK_ACCOUNT_NAME:-}

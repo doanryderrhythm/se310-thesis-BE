@@ -35,10 +35,10 @@ const campaigns = [
   {
     campaign: {
       campaign_id: 3, name: "Tri ân khách hàng",
-      description: "Miễn phí vận chuyển cho mọi đơn hàng. Admin phát thủ công cho nhóm khách.",
+      description: "Miễn phí vận chuyển cho mọi đơn hàng, dành tặng khách hàng đã đồng hành cùng Themis.",
       trigger: "manual", distribution: "issued", status: "active",
       starts_at: new Date("2026-11-01T00:00:00.000Z"),
-      ends_at: new Date("2027-03-31T16:59:59.000Z")
+      ends_at: new Date("2027-06-30T16:59:59.000Z")
     },
     coupon: {
       coupon_id: 3, code: "FREESHIP", discount_type: "free_shipping", discount_value: 0,
@@ -47,14 +47,14 @@ const campaigns = [
       valid_days_after_issue: 30
     }
   },
-  // ---- Holiday campaigns (windows are wide so they can be tested right away) ----
+  // ---- Holiday campaigns (wide windows, so they are usable at any time) ----
   {
     campaign: {
       campaign_id: 4, name: "Siêu sale 11.11",
       description: "Nhập mã 1111: giảm 11% (tối đa 111.000đ) cho đơn từ 300.000đ. 1.111 lượt đầu tiên.",
       trigger: "none", distribution: "public_code", status: "active",
       starts_at: new Date("2026-10-31T17:00:00.000Z"),
-      ends_at: new Date("2026-11-30T16:59:59.000Z")
+      ends_at: new Date("2027-06-30T16:59:59.000Z")
     },
     coupon: {
       coupon_id: 4, code: "1111", discount_type: "percent", discount_value: 11,
@@ -66,10 +66,10 @@ const campaigns = [
   {
     campaign: {
       campaign_id: 5, name: "Quà Giáng sinh 24/12",
-      description: "Giảm 50.000đ cho đơn từ 400.000đ. Admin phát cho tất cả khách hoặc khách chi tiêu từ một mức.",
+      description: "Quà Giáng sinh từ Themis: giảm 50.000đ cho đơn từ 400.000đ.",
       trigger: "manual", distribution: "issued", status: "active",
       starts_at: new Date("2026-11-14T17:00:00.000Z"),
-      ends_at: new Date("2026-12-26T16:59:59.000Z")
+      ends_at: new Date("2027-06-30T16:59:59.000Z")
     },
     coupon: {
       coupon_id: 5, code: "2412", discount_type: "fixed", discount_value: 50000,
@@ -81,10 +81,10 @@ const campaigns = [
   {
     campaign: {
       campaign_id: 6, name: "Chào năm mới 1/1",
-      description: "Giảm 10% (tối đa 100.000đ) cho đơn từ 300.000đ. Admin phát thủ công.",
+      description: "Lì xì đầu năm: giảm 10% (tối đa 100.000đ) cho đơn từ 300.000đ.",
       trigger: "manual", distribution: "issued", status: "active",
       starts_at: new Date("2026-11-14T17:00:00.000Z"),
-      ends_at: new Date("2027-01-15T16:59:59.000Z")
+      ends_at: new Date("2027-06-30T16:59:59.000Z")
     },
     coupon: {
       coupon_id: 6, code: "0101", discount_type: "percent", discount_value: 10,

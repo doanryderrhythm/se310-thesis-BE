@@ -67,7 +67,8 @@ internal sealed class ReturnEventDocument
 // ---- Requests --------------------------------------------------------------------------------
 
 internal sealed record ReturnItemInput(long? OrderItemId, int? Quantity);
-internal sealed record CreateReturnRequest(string? OrderCode, string? Reason, string? Description, ReturnItemInput[]? Items, long[]? EvidenceMediaIds);
+internal sealed record CreateReturnRequest(
+    string? OrderCode, string? Reason, string? Description, ReturnItemInput[]? Items, long[]? EvidenceMediaIds = null);
 internal sealed record ReturnTransitionRequest(string? Action, string? Reason, string? Note, string? RefundReference);
 
 // ---- Responses -------------------------------------------------------------------------------

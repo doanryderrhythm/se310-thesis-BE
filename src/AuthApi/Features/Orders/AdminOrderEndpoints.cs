@@ -15,7 +15,7 @@ internal static class AdminOrderEndpoints
         group.MapGet("", async (HttpContext context, string? q, string? status, string? paymentStatus,
             string? paymentMethod, string? from, string? to, int? page, int? pageSize) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(context, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(context, UserRoles.Backoffice);
             if (error is not null) return error;
             var errors = new Dictionary<string, string[]>();
             DateTime? fromUtc = null, toUtc = null;
@@ -42,13 +42,13 @@ internal static class AdminOrderEndpoints
 
         group.MapGet("/counts", async (HttpContext context) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(context, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(context, UserRoles.Backoffice);
             return error ?? Results.Ok(await orders.CountsAsync());
         });
 
         group.MapGet("/{orderCode}", async (HttpContext context, string orderCode) =>
         {
-            var (_, error) = await currentUsers.ResolveAsync(context, UserRoles.Admin);
+            var (_, error) = await currentUsers.ResolveAsync(context, UserRoles.Backoffice);
             if (error is not null) return error;
             var detail = await orders.GetAsync(orderCode);
             return detail is null ? Results.NotFound() : Results.Ok(detail);
@@ -56,7 +56,7 @@ internal static class AdminOrderEndpoints
 
         group.MapPost("/{orderCode}/transitions", async (HttpContext context, string orderCode, TransitionRequest request) =>
         {
-            var (admin, error) = await currentUsers.ResolveAsync(context, UserRoles.Admin);
+            var (admin, error) = await currentUsers.ResolveAsync(context, UserRoles.Backoffice);
             if (error is not null) return error;
             var (detail, transitionError) = await orders.TransitionAsync(admin!.UserId, orderCode, request);
             return transitionError ?? Results.Ok(detail);
@@ -64,7 +64,7 @@ internal static class AdminOrderEndpoints
 
         group.MapPost("/{orderCode}/payment", async (HttpContext context, string orderCode, OrderPaymentRequest request) =>
         {
-            var (admin, error) = await currentUsers.ResolveAsync(context, UserRoles.Admin);
+            var (admin, error) = await currentUsers.ResolveAsync(context, UserRoles.Backoffice);
             if (error is not null) return error;
             var (detail, paymentError) = await orders.PaymentAsync(admin!.UserId, orderCode, request);
             return paymentError ?? Results.Ok(detail);

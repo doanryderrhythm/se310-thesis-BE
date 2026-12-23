@@ -62,6 +62,7 @@ internal sealed class OrderDocument
     [BsonElement("subtotal")] public double Subtotal { get; set; }
     [BsonElement("discount_amount")] public double DiscountAmount { get; set; }
     [BsonElement("shipping_fee")] public double ShippingFee { get; set; }
+    [BsonElement("shipping_discount")] [BsonIgnoreIfDefault] public double ShippingDiscount { get; set; }
     [BsonElement("total_amount")] public double TotalAmount { get; set; }
     [BsonElement("customer_note")] public string? CustomerNote { get; set; }
     [BsonElement("cancel_reason")] public string? CancelReason { get; set; }

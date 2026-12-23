@@ -6,6 +6,7 @@
 // Dates are relative to the moment the script runs, so the dashboard always has "recent" data.
 // Demo login (all demo accounts): password  Demo@12345
 //   admin     0900000001
+//   staff     0900000002
 //   customers 0900000011 .. 0900000018   (0900000018 is locked)
 
 const DEMO_PASSWORD_HASH = "$2a$12$bHsWM8LRioI/BhlOH2DS9O6tUn97XXImhv8EWgVMtuEFuG6GO5zUS";
@@ -31,8 +32,8 @@ function maxId(collection, field) {
 
 // ---- 0. safety checks ------------------------------------------------------------------------
 // Never touch a real account: abort if a demo phone number belongs to a non-demo user.
-const DEMO_PHONES = ["0900000001", "0900000011", "0900000012", "0900000013", "0900000014",
-                     "0900000015", "0900000016", "0900000017", "0900000018"];
+const DEMO_PHONES = ["0900000001", "0900000002", "0900000011", "0900000012", "0900000013",
+                     "0900000014", "0900000015", "0900000016", "0900000017", "0900000018"];
 const taken = db.users.find({ phone: { $in: DEMO_PHONES }, is_demo: { $ne: true } }, { phone: 1 }).toArray();
 if (taken.length > 0) {
   throw new Error("Demo seed aborted: these phone numbers belong to real accounts: " +
@@ -50,14 +51,15 @@ for (const name of ["orders", "order_items", "order_status_history", "returns", 
 
 // ---- 1. users ------------------------------------------------------------------------------
 const people = [
-  { phone: "0900000001", name: "Quản trị viên Themis", role: "admin", email: "admin@themis.local" },
-  { phone: "0900000011", name: "Nguyễn Minh Tiến", email: "tien.demo@example.com" },
+  { phone: "0900000001", name: "Trịnh Hoài Nam", role: "admin", email: "hoainam.trinh@themis.local" },
+  { phone: "0900000002", name: "Lý Thanh Trúc", role: "staff", email: "thanhtruc.ly@themis.local" },
+  { phone: "0900000011", name: "Nguyễn Minh Tiến", email: "minhtien.nguyen@themis.local" },
   { phone: "0900000012", name: "Trần Thị Bình" },
-  { phone: "0900000013", name: "Lê Hoàng Nam", email: "nam.demo@example.com" },
+  { phone: "0900000013", name: "Lê Hoàng Nam", email: "hoangnam.le@themis.local" },
   { phone: "0900000014", name: "Phạm Thu Hà" },
-  { phone: "0900000015", name: "Võ Quốc Bảo", email: "bao.demo@example.com" },
+  { phone: "0900000015", name: "Võ Quốc Bảo", email: "quocbao.vo@themis.local" },
   { phone: "0900000016", name: "Đặng Ngọc Anh" },
-  { phone: "0900000017", name: "Bùi Thanh Tùng", email: "tung.demo@example.com" },
+  { phone: "0900000017", name: "Bùi Thanh Tùng", email: "thanhtung.bui@themis.local" },
   { phone: "0900000018", name: "Hoàng Gia Hân", locked: true }
 ];
 const demoUsers = [];
@@ -83,20 +85,26 @@ people.forEach((person, index) => {
   db.users.updateOne({ phone: person.phone }, update, { upsert: true });
   demoUsers.push({ ...person, userId });
 });
-const customers = demoUsers.filter((u) => u.role !== "admin");
+const customers = demoUsers.filter((u) => !u.role || u.role === "customer");
 const admin = demoUsers.find((u) => u.role === "admin");
 
 // one default address each, taken from the real location catalog (Hồ Chí Minh City, code 79)
-const streets = ["12 Nguyễn Huệ", "45 Lê Lợi", "78 Trần Hưng Đạo", "9 Phạm Văn Đồng", "103 Hai Bà Trưng",
-                 "5 Võ Thị Sáu", "66 Cách Mạng Tháng 8", "21 Điện Biên Phủ"];
+// (street, ward and district belong together)
+const homes = [
+  ["12 Nguyễn Huệ", "Phường Bến Nghé", "Quận 1"], ["45 Lê Văn Khương", "Phường Thới An", "Quận 12"],
+  ["78 Quang Trung", "Phường 10", "Quận Gò Vấp"], ["9 Nguyễn Gia Trí", "Phường 25", "Quận Bình Thạnh"],
+  ["103 Cộng Hòa", "Phường 12", "Quận Tân Bình"], ["5 Tân Sơn Nhì", "Phường Tân Sơn Nhì", "Quận Tân Phú"],
+  ["66 Phan Xích Long", "Phường 2", "Quận Phú Nhuận"], ["21 Võ Văn Ngân", "Phường Linh Chiểu", "Thành phố Thủ Đức"]
+];
 const hcm = db.provinces.findOne({ province_code: 79 });
-const hcmDistricts = db.districts.find({ province_code: 79 }).sort({ district_code: 1 }).toArray();
 let nextAddressId = maxId("addresses", "address_id");
 customers.forEach((c, i) => {
-  const district = hcmDistricts[i % hcmDistricts.length];
-  const ward = db.wards.find({ district_code: district.district_code }).sort({ ward_code: 1 }).limit(1).toArray()[0];
+  const [street, wardName, districtName] = homes[i % homes.length];
+  const district = db.districts.findOne({ province_code: 79, name: districtName });
+  const ward = district && db.wards.findOne({ district_code: district.district_code, name: wardName });
+  if (!ward) throw new Error(`Demo seed aborted: ${wardName}, ${districtName} is not in the location catalog.`);
   c.address = {
-    recipient_name: c.name, recipient_phone: c.phone, address_line: streets[i % streets.length],
+    recipient_name: c.name, recipient_phone: c.phone, address_line: street,
     ward: ward.name, district: district.name, province: hcm.name,
     ward_code: ward.ward_code, district_code: district.district_code, province_code: hcm.province_code
   };
@@ -303,6 +311,12 @@ db.coupons.updateOne({ coupon_id: 4 }, { $set: { usage_count: db.coupon_usages.c
 const RETURN_PLAN = ["requested", "requested", "awaiting_return", "received", "refund_pending", "refunded",
                      "rejected", "rejected"];
 const REASONS = ["wrong_size", "defective", "changed_mind", "wrong_item"];
+const RETURN_TEXTS = {
+  wrong_size: "Mình chọn theo bảng size nhưng mặc bị chật phần vai, sản phẩm còn nguyên tem.",
+  defective: "Đường chỉ bên hông bị bung ngay khi mở gói hàng, nhờ shop kiểm tra giúp.",
+  changed_mind: "Màu thực tế không hợp với đồ mình đang có, sản phẩm chưa sử dụng và còn nguyên tem.",
+  wrong_item: "Shop giao nhầm màu so với đơn mình đã đặt, mình muốn trả lại sản phẩm này."
+};
 let nextReturnId = maxId("returns", "return_id");
 const deliveredOrders = orderRows.filter((o) => o.status === "delivered").sort((a, b) => b.deliveredAt - a.deliveredAt);
 const recentDelivered = deliveredOrders.filter((o) => NOW - o.deliveredAt < 6 * DAY);
@@ -315,20 +329,21 @@ RETURN_PLAN.forEach((target, index) => {
   const quantity = 1;
   const refund = Math.round((line.line_total * quantity) / line.quantity);
   const requestedAt = new Date(Math.min(order.deliveredAt.getTime() + DAY, NOW.getTime() - 2 * HOUR));
+  const reason = REASONS[index % REASONS.length];
   const flow = { requested: ["requested"], awaiting_return: ["requested", "awaiting_return"],
     received: ["requested", "awaiting_return", "received"], refund_pending: ["requested", "awaiting_return", "received", "refund_pending"],
     refunded: ["requested", "awaiting_return", "received", "refund_pending", "refunded"], rejected: ["requested", "rejected"] }[target];
   const events = flow.map((name, s) => ({
     status: name,
-    note: name === "requested" ? "Sản phẩm không vừa, mình muốn trả lại shop." : name === "rejected" ? "Sản phẩm đã qua sử dụng, không đủ điều kiện đổi trả." : null,
+    note: name === "requested" ? RETURN_TEXTS[reason] : name === "rejected" ? "Sản phẩm đã qua sử dụng, không đủ điều kiện đổi trả." : null,
     actor_id: name === "requested" ? order.userId : admin.userId,
     at: new Date(Math.min(requestedAt.getTime() + s * 8 * HOUR, NOW.getTime() - HOUR))
   }));
   const returnId = ++nextReturnId;
   db.returns.insertOne({
     return_id: returnId, return_code: "RTN-" + returnId, order_id: order.orderId,
-    order_code: "THM-" + (1000 + order.orderId), user_id: order.userId, status: target, reason: REASONS[index % REASONS.length],
-    description: "Sản phẩm không đúng như mong đợi nên mình muốn trả lại.",
+    order_code: "THM-" + (1000 + order.orderId), user_id: order.userId, status: target, reason,
+    description: RETURN_TEXTS[reason],
     items: [{ order_item_id: line.order_item_id, variant_id: line.variant_id, product_name_snapshot: line.product_name_snapshot,
               sku_snapshot: line.sku_snapshot, size_snapshot: line.size_snapshot, color_snapshot: line.color_snapshot,
               quantity, unit_price: line.unit_price, allocated_discount: Math.round((line.discount_amount * quantity) / line.quantity),
@@ -368,11 +383,11 @@ for (const order of deliveredOrders) {
 // ---- 6b. suppliers and goods receipts ---------------------------------------------------------------------------
 let nextSupplierId = maxId("suppliers", "supplier_id");
 const supplierRows = [
-  { name: "Xưởng may Thành Công", phone: "0283822334", email: "kinhdoanh@thanhcong.example.com",
+  { name: "Xưởng may Thành Công", phone: "0283822334", email: "kinhdoanh@xuongmaythanhcong.local",
     address: "120 Lũy Bán Bích, Tân Phú, TP. Hồ Chí Minh", tax_code: "0312345678", note: "Áo thun, áo sơ mi" },
-  { name: "Công ty TNHH Vải Sợi Hòa Phát", phone: "0243556677", email: "banhang@hoaphat-vai.example.com",
+  { name: "Công ty TNHH Vải Sợi Hòa Phát", phone: "0243556677", email: "banhang@vaisoihoaphat.local",
     address: "35 Nguyễn Trãi, Thanh Xuân, Hà Nội", tax_code: "0108765432", note: "Denim, kaki" },
-  { name: "Cơ sở Minh Anh", phone: "0912000333", email: null, address: "18 Quang Trung, Đà Nẵng", tax_code: null, note: null }
+  { name: "Cơ sở phụ kiện da Minh Anh", phone: "0912000333", email: null, address: "18 Quang Trung, Hải Châu, Đà Nẵng", tax_code: null, note: "Ví, thắt lưng da" }
 ].map((row) => {
   const doc = { supplier_id: ++nextSupplierId, status: "active", created_at: new Date(NOW.getTime() - 90 * DAY),
     updated_at: new Date(NOW.getTime() - 90 * DAY), is_demo: true, ...row };
@@ -426,7 +441,7 @@ for (const plan of RECEIPT_PLAN) {
       db.inventory_movements.insertOne({
         movement_id: ++nextMovementId, variant_id: l.variant_id, type: "receipt", delta_on_hand: l.quantity, delta_reserved: 0,
         on_hand_after: stock[l.variant_id].onHand, reserved_after: stock[l.variant_id].reserved,
-        reason: "Goods receipt " + doc.receipt_code, ref_type: "goods_receipt", ref_id: receiptId, actor_id: admin.userId,
+        reason: "Phiếu nhập " + doc.receipt_code, ref_type: "goods_receipt", ref_id: receiptId, actor_id: admin.userId,
         created_at: receivedAt, is_demo: true
       });
     }
@@ -453,4 +468,4 @@ for (const [name, value] of Object.entries(counterTargets)) {
 
 print(`Demo data: ${db.suppliers.countDocuments({ is_demo: true })} suppliers, ${db.goods_receipts.countDocuments({ is_demo: true })} goods receipts, ` +
       `${db.orders.countDocuments({ is_demo: true })} orders, ${db.returns.countDocuments({ is_demo: true })} returns, ` +
-      `${db.product_reviews.countDocuments({ is_demo: true })} reviews, ${customers.length} customers + 1 admin (password Demo@12345).`);
+      `${db.product_reviews.countDocuments({ is_demo: true })} reviews, ${customers.length} customers + 1 staff + 1 admin (password Demo@12345).`);

@@ -24,7 +24,7 @@ Từ điển dùng chung (id cố định, API chặn tạo trùng tên/hex):
   của màu đầu; `AT05` hết toàn bộ.
 
 Sản phẩm tình huống lấy ảnh, chất liệu, bảng size và biến thể từ catalog hiện có; ID mới,
-SKU `TEST-*`, slug `test-trai-nghiem-*`. Các bản ghi có `seed_suite` và `seed_key`.
+SKU `DONG26-*`, slug `bo-suu-tap-dong-2026-*`. Các bản ghi có `seed_suite` và `seed_key`.
 Ảnh của bản sao chỉ gồm các màu đang bán của bản sao.
 
 Kiểm tra catalog trong DB (chỉ đọc): `mongo-init/verify-catalog.js` (reset đã tự chạy). Kiểm ảnh frontend
@@ -39,8 +39,8 @@ Mật khẩu chung: **`Demo@12345`**.
 | `0900000001` | Admin demo hiện có |
 | `0900000021` | Nguyễn Minh An: tài khoản chính, đủ dữ liệu giỏ/đơn/đánh giá/voucher/đổi trả |
 | `0900000022`–`0900000026` | Khách đã mua và đánh giá sản phẩm đầu tiên từ 1 đến 5 sao |
-| `0900000027` | Khách mới: trạng thái rỗng, không có đơn/đánh giá/địa chỉ/giỏ |
-| `0900000028` | Bị khóa: kiểm tra không đăng nhập được |
+| `0900000027` | Ngô Hải Đăng: khách mới, trạng thái rỗng, không có đơn/đánh giá/địa chỉ/giỏ |
+| `0900000028` | Đỗ Quang Vinh: bị khóa, kiểm tra không đăng nhập được |
 
 Đăng xuất tài khoản cũ và đăng nhập `0900000021` để thấy dữ liệu mới trong khu vực tài khoản.
 
@@ -48,18 +48,18 @@ Mật khẩu chung: **`Demo@12345`**.
 
 | Khu vực | Dữ liệu / cách kiểm tra |
 | --- | --- |
-| Catalog | Tổng 63 sản phẩm, 646 biến thể: 57 sản phẩm nguồn và 6 sản phẩm tình huống (24 biến thể); 5 tình huống đang bán và 1 ẩn. Tìm “Bộ sưu tập trải nghiệm”. Có còn hàng, tồn thấp và hết hàng. Test phân trang, tìm có/không dấu, tên dài, giá, size, màu, chất liệu và danh mục. Ảnh lưu local. |
+| Catalog | Tổng 63 sản phẩm, 646 biến thể: 57 sản phẩm nguồn và 6 sản phẩm tình huống (24 biến thể); 5 tình huống đang bán và 1 ẩn. Tìm “Bộ sưu tập Đông 2026”. Có còn hàng, tồn thấp và hết hàng. Test phân trang, tìm có/không dấu, tên dài, giá, size, màu, chất liệu và danh mục. Ảnh lưu local. |
 | Giỏ | 5 dòng: 2 dòng được chọn; một dòng giá lúc thêm cao hơn hiện tại; một biến thể còn 2; một hết hàng; một sản phẩm đã ẩn. Thử tick, tăng/giảm, xóa và cảnh báo không thể mua. |
 | Checkout | Dùng 2 dòng được chọn, 2 địa chỉ (nhà/công ty), COD/chuyển khoản và mã giảm giá. Chỉ nhập các thông tin thanh toán đã được cấu hình thật trong Store settings. |
-| Đơn hàng | `TEST-PENDING`, `TEST-CONFIRMED`, `TEST-PACKING`, `TEST-SHIPPING`, `TEST-DELIVERED`, `TEST-CANCELLED`, `TEST-DELIVERY_FAILED`, `TEST-RETURNING_TO_SELLER`, `TEST-RETURNED_TO_SELLER`. Mỗi đơn này có 3 dòng, ảnh, size/màu, số lượng, giá và timeline. Có COD và chuyển khoản. |
-| Hủy đơn | `TEST-PENDING` hoặc `TEST-CONFIRMED`: hủy từ khách và kiểm tra tồn giữ chỗ được giải phóng. Các đơn chưa giao cho vận chuyển có thể xử lý tiếp từ admin theo quyền hiện có. |
-| Trả hàng mới | `TEST-RETURN-6`: đã giao trong hạn và chưa có yêu cầu. `TEST-OUTSIDE-RETURN-WINDOW` đã giao 20 ngày trước, không được trả. |
-| Đổi trả | `TEST-RTN-1` → `TEST-RTN-6` lần lượt: requested, awaiting_return, received, refund_pending, refunded, rejected. Có sản phẩm, lý do, sự kiện, số tiền và mã chuyển khoản khi đã hoàn. |
-| Đánh giá công khai | `/products/test-trai-nghiem-1`: 5 đánh giá công khai 1–5 sao, điểm trung bình 3.0; mỗi bộ lọc sao có 1 kết quả. |
+| Đơn hàng | `THM-9001`, `THM-9002`, `THM-9003`, `THM-9004`, `THM-9005`, `THM-9006`, `THM-9007`, `THM-9008`, `THM-9009`. Mỗi đơn này có 3 dòng, ảnh, size/màu, số lượng, giá và timeline. Có COD và chuyển khoản. |
+| Hủy đơn | `THM-9001` hoặc `THM-9002`: hủy từ khách và kiểm tra tồn giữ chỗ được giải phóng. Các đơn chưa giao cho vận chuyển có thể xử lý tiếp từ admin theo quyền hiện có. |
+| Trả hàng mới | `THM-9016`: đã giao trong hạn và chưa có yêu cầu. `THM-9017` đã giao 20 ngày trước, không được trả. |
+| Đổi trả | `RTN-9001` → `RTN-9006` lần lượt: requested, awaiting_return, received, refund_pending, refunded, rejected. Có sản phẩm, lý do, sự kiện, số tiền và mã chuyển khoản khi đã hoàn. |
+| Đánh giá công khai | `/products/bo-suu-tap-dong-2026-1`: 5 đánh giá công khai 1–5 sao, điểm trung bình 3.0; mỗi bộ lọc sao có 1 kết quả. |
 | Đánh giá cá nhân | Tài khoản chính đã có 1 đánh giá công khai và 1 bị ẩn; sản phẩm đầu tiên đã mua nhưng chưa đánh giá. Thử gửi, xóa và xét quyền chưa mua/đã đánh giá. |
-| Voucher | `TEST10`: công khai giảm 10%, tối đa 100.000đ, đơn từ 300.000đ. `TEST50K`: ví giảm 50.000đ, đơn từ 300.000đ. `TESTSHIP`: miễn phí vận chuyển. `TESTEXPIRED`: hết hạn. `TESTUSED`: đã dùng, liên kết đơn và lịch sử sử dụng thật. `TESTDRAFT`: chiến dịch nháp, không được áp dụng. |
+| Voucher | `THEMIS10`: công khai giảm 10%, tối đa 100.000đ, đơn từ 300.000đ. `GIAM50K`: ví giảm 50.000đ, đơn từ 300.000đ. `MIENSHIP`: miễn phí vận chuyển. `THU30K`: hết hạn. `CAMON20K`: đã dùng, liên kết đơn và lịch sử sử dụng thật. `XUAN15`: chiến dịch nháp, không được áp dụng. |
 | Thông báo | 6 thông báo có nội dung thực tế, 3 đã đọc / 3 chưa đọc. Thử đánh dấu từng mục và tất cả. |
-| Nhập kho | Nhà cung cấp “Xưởng may An Nhiên — kiểm thử”; `TEST-PN-1` nháp, `TEST-PN-2` hoàn tất, `TEST-PN-3` đã hủy. Phiếu hoàn tất đã cộng tồn và có movement; giữ biến thể khác tồn thấp để kiểm tra cảnh báo. |
+| Nhập kho | Nhà cung cấp “Xưởng may An Nhiên”; `PN-9001` nháp, `PN-9002` hoàn tất, `PN-9003` đã hủy. Phiếu hoàn tất đã cộng tồn và có movement; giữ biến thể khác tồn thấp để kiểm tra cảnh báo. |
 | Dashboard / báo cáo | Đơn có doanh thu đã thu, giảm giá, phí giao hàng, giao thất bại và đổi trả. Lọc 30 ngày để xem bộ mới cùng dữ liệu demo cũ. |
 | Phân quyền | Khách không được gọi endpoint admin; tài khoản khóa không đăng nhập. Khách mới không nhìn thấy dữ liệu cá nhân của tài khoản chính. |
 
@@ -86,14 +86,14 @@ Mỗi luồng có thể thay đổi baseline. Reset lại khi muốn bắt đầ
 | Đăng nhập | Admin / khách chính / khách mới / tài khoản khóa | Đúng quyền; khách mới rỗng; tài khoản khóa bị từ chối |
 | Tìm kiếm | Nhập `ao thun`, `áo thun`, `that lung`, rồi chuỗi không có sản phẩm | Tìm có/không dấu; chuỗi không khớp hiển thị trạng thái rỗng |
 | Bộ lọc | Chọn danh mục, màu Đen/Xanh navy, size 2XL, chất liệu Linen, khoảng giá; xóa bộ lọc | Danh sách đúng điều kiện, ảnh thẻ đổi theo màu đã lọc; bộ lọc chỉ hiện size/màu có trong danh mục; xóa khôi phục danh sách |
-| Chi tiết | Mở một sản phẩm nguồn và `/products/test-trai-nghiem-1` | Ảnh, giá, size, màu, bảng size, đánh giá hiển thị; sản phẩm ẩn không bán công khai |
+| Chi tiết | Mở một sản phẩm nguồn và `/products/bo-suu-tap-dong-2026-1` | Ảnh, giá, size, màu, bảng size, đánh giá hiển thị; sản phẩm ẩn không bán công khai |
 | Giỏ lỗi | Tăng dòng tồn 2 lên 3; chọn hàng hết/hàng ẩn; kiểm tra dòng đổi giá | Cảnh báo và không cho checkout hàng không thể mua |
 | Checkout | Chỉ chọn hàng còn; đổi địa chỉ; thử COD và chuyển khoản | Tổng tiền khớp dòng hàng, phí ship và giảm giá; đơn tạo đúng tài khoản |
-| Voucher | Lần lượt thử TEST10, TEST50K, TESTSHIP, TESTEXPIRED, TESTUSED, TESTDRAFT | Áp dụng đúng điều kiện; mã hết hạn/đã dùng/nháp bị từ chối; thử dưới mức tối thiểu |
-| Đơn hàng | Mở từng tab trạng thái; mở chi tiết; hủy TEST-PENDING | Đủ dòng/timeline; hủy cập nhật trạng thái và giải phóng tồn giữ chỗ |
-| Đổi trả | Dùng TEST-RETURN-6, sau đó thử TEST-OUTSIDE-RETURN-WINDOW | Đơn trong hạn tạo được yêu cầu; đơn ngoài hạn không đủ điều kiện; admin xử lý đúng bước |
+| Voucher | Lần lượt thử THEMIS10, GIAM50K, MIENSHIP, THU30K, CAMON20K, XUAN15 | Áp dụng đúng điều kiện; mã hết hạn/đã dùng/nháp bị từ chối; thử dưới mức tối thiểu |
+| Đơn hàng | Mở từng tab trạng thái; mở chi tiết; hủy THM-9001 | Đủ dòng/timeline; hủy cập nhật trạng thái và giải phóng tồn giữ chỗ |
+| Đổi trả | Dùng THM-9016, sau đó thử THM-9017 | Đơn trong hạn tạo được yêu cầu; đơn ngoài hạn không đủ điều kiện; admin xử lý đúng bước |
 | Đánh giá | Lọc 1–5 sao ở sản phẩm test 1; gửi đánh giá hàng đã giao chưa đánh giá | Mỗi sao có 1 đánh giá ban đầu, trung bình 3.0; chặn chưa mua và đánh giá trùng |
-| Nhập kho | Hoàn tất TEST-PN-1 rồi thử hoàn tất lần nữa; xem TEST-PN-3 | Tồn cộng đúng một lần, có lịch sử; phiếu hủy không được nhập |
+| Nhập kho | Hoàn tất PN-9001 rồi thử hoàn tất lần nữa; xem PN-9003 | Tồn cộng đúng một lần, có lịch sử; phiếu hủy không được nhập |
 | Thông báo | Đọc một mục rồi đánh dấu tất cả đã đọc | Số chưa đọc giảm tương ứng, trạng thái giữ sau tải lại |
 | Phân quyền | Khách truy cập admin; khách mới xem đơn khách chính | API từ chối; không lộ dữ liệu người khác |
 

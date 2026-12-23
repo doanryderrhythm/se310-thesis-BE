@@ -452,10 +452,12 @@ internal sealed class AdminOrderService(
         var lines = await items.Find(i => i.OrderId == o.OrderId).SortBy(i => i.OrderItemId).ToListAsync();
         var events = await history.Find(h => h.OrderId == o.OrderId).SortBy(h => h.ChangedAt).ThenBy(h => h.HistoryId).ToListAsync();
         var customers = await CustomersAsync([o.UserId, .. events.Select(e => e.ChangedBy)]);
+        var shippingDiscount = OrderPricing.ResolveShippingDiscount(
+            o.Subtotal, o.DiscountAmount, o.ShippingFee, o.ShippingDiscount, o.TotalAmount);
         return new AdminOrderDetail(
             o.OrderId, o.OrderCode, o.Status, o.PlacedAt, o.UpdatedAt, o.DeliveredAt, Customer(customers, o.UserId),
             o.RecipientName, o.RecipientPhone, o.ShippingAddressLine, o.ShippingWard, o.ShippingDistrict,
-            o.ShippingProvince, o.ShippingPostalCode, o.Subtotal, o.DiscountAmount, o.ShippingFee, o.TotalAmount,
+            o.ShippingProvince, o.ShippingPostalCode, o.Subtotal, o.DiscountAmount, o.ShippingFee, shippingDiscount, o.TotalAmount,
             o.PaymentMethod, o.PaymentStatus, o.PaidAt, o.RefundedAt, o.CustomerNote, o.CancelReason,
             o.Carrier, o.TrackingCode, o.ReturnInspection, o.CouponId,
             lines.Select(i => new AdminOrderItemResponse(i.OrderItemId, i.VariantId, i.ProductId, i.ProductNameSnapshot,

@@ -15,13 +15,15 @@ product catalog and variants from `mongo-init/mock-data`.
    ```
 
 2. Start MongoDB and the API with `docker compose up --build -d`.
-3. Check readiness with `docker compose ps`.
-4. The API listens on `http://localhost:8080` by default. Register and log in
+18. Check readiness with `docker compose ps`, or hit `GET /health` (returns `200 {"status":"ok","database":"connected"}` when MongoDB responds, or `503 {"status":"unhealthy"}`).
+19. The API listens on `http://localhost:8080` by default (CORS origins are configured via `Cors__AllowedOrigins`, semicolon- or comma-separated, defaulting to `http://localhost:5173;http://127.0.0.1:5173`). Register and log in
    with the following JSON endpoints:
 
    - `POST /api/auth/register` — `{"fullName":"Jane Doe","phone":"0123456789","password":"example-password","email":"jane@example.com"}`
      (`email` is optional; see "Email" below)
    - `POST /api/auth/login` — `{"phone":"0123456789","password":"example-password"}`
+   - `POST /api/auth/forgot-password` — `{"phone":"0912345678"}`. If an active account with that phone has an email, generates a 6-digit OTP (valid 15 minutes) and queues a password-reset email via Mailpit (`200`).
+   - `POST /api/auth/reset-password` — `{"phone":"0912345678","resetCode":"123456","newPassword":"new-password"}`. Verifies the 6-digit OTP (max 5 failed attempts), updates the password, and revokes all previously issued JWTs (`200`, or `400` on invalid/expired code).
    - `GET /api/products/search?name=áo%20thun` — find products whose names
      contain the search text (case-insensitive). The response includes product
      details, images, and variants with size, color, price, and inventory.
@@ -104,7 +106,8 @@ Only one address per customer can be the default: saving an address with
 
 `email` is optional on register and profile update. It is trimmed and stored
 lower-case; it is **not** unique and **not** used to log in (login stays
-phone + password). Customers with an email also receive voucher emails.
+phone + password). Customers with an email also receive voucher emails and
+password-reset OTP emails.
 Responses that describe a user (`user` in auth responses, the profile, admin
 customer lists) include `email`, `null` when none is set.
 
@@ -324,12 +327,25 @@ product slugs and category order on startup.
 
 ## Admin dashboard APIs
 
-Everything below needs an `admin` access token (`401` without a token, `403` for
-a customer). Lists use `?page=1&pageSize=20` (pageSize 1–100) and return
+Everything below needs an `admin` access token unless noted as allowing `staff` as well (`401` without a token, `403` for a customer or an unauthorized role). Lists use `?page=1&pageSize=20` (pageSize 1–100) and return
 `{items, page, pageSize, totalCount}`; validation errors are
 `400 {"errors":{"field":["message"]}}`, conflicts `409 {message}`. Dates in
 query strings are `yyyy-MM-dd` Vietnam days (UTC+7); stored/returned instants
 are UTC ISO-8601.
+
+### Staff RBAC & management
+
+Two backoffice roles exist: `admin` and `staff`.
+
+- **`staff` permissions**: `POST /api/admin/me/password`; all `/api/admin/orders*` (list, counts, detail, transitions, payment); all `/api/admin/returns*` (list, counts, detail, transitions); `GET /api/admin/reviews` and `PATCH /api/admin/reviews/{id}/status`; `GET /api/admin/customers` and `GET /api/admin/customers/{userId}`; `GET /api/admin/inventory`, `GET /api/admin/inventory/{variantId}`, and `GET /api/admin/inventory/{variantId}/movements`.
+- **`admin`-only**: dashboard, reports, campaigns, catalog (`/api/admin/categories*`, `/sizes*`, `/colors*`, `/materials*`, `/occasions*`, `/size-charts*`, `/products*`, `/variants*`, `/uploads/images`), suppliers & goods receipts, inventory adjustments/thresholds, customer lock/unlock, `DELETE /api/admin/reviews/{id}`, `/api/admin/admins`, and `/api/admin/staff*`.
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/admin/staff?role=&status=&q=&page=&pageSize=` | Admin | List backoffice accounts (`role`: `staff` \| `admin`, `status`: `active` \| `locked`, `q` matches name/phone/email); returns `{items:[{userId,fullName,phone,email,role,status,createdAt}], page, pageSize, totalCount}` |
+| `POST /api/admin/staff` | Admin | Create a `staff` account (`{fullName, phone, email?, password}`) → `201` with `StaffAccountItem`; duplicate phone → `409` |
+| `POST /api/admin/staff/{userId}/lock` | Admin | Lock a `staff` account (`{"reason":"10–300 chars"}`); rejects locking admins or self (`409`) |
+| `POST /api/admin/staff/{userId}/unlock` | Admin | Unlock a `staff` account |
 
 ### Dashboard and reports (A01, A14)
 
@@ -500,25 +516,29 @@ in-app notification (`type: "order_status"`).
 
 Order items written by the checkout should also set `image_url_snapshot` (the image shown when ordering).
 
-### Account: change password, rate limit
+### Account: change password, forgot/reset password, rate limit
 
-`POST /api/customers/me/password` and `POST /api/admin/me/password` take
+`POST /api/customers/me/password` (customer) and `POST /api/admin/me/password` (admin or staff) take
 `{"currentPassword","newPassword"}` (8 characters .. 72 bytes, different from the current one) and return a fresh
 auth response (`accessToken`, `user`); every token issued before the change stops working (`401`). Errors:
-`400` with `currentPassword` / `newPassword`. `POST /api/auth/login`, `/api/auth/register` and the two password
-endpoints allow `RateLimit__AuthPerMinute` calls per minute per client address (default 10, compose 20,
-`0` = off), then answer `429 {message}` with `Retry-After`.
+`400` with `currentPassword` / `newPassword`. `POST /api/auth/forgot-password` and `POST /api/auth/reset-password`
+are anonymous and let active accounts with an email reset their password using a 6-digit OTP (15-minute expiry,
+max 5 attempts) sent to Mailpit; successful reset revokes all older tokens (`password_changed_at`). `POST /api/auth/login`, `/api/auth/register`,
+`/api/auth/forgot-password`, `/api/auth/reset-password`, and the two change-password endpoints allow
+`RateLimit__AuthPerMinute` calls per minute per client address (default 10, compose 20, `0` = off), then answer
+`429 {message}` with `Retry-After`.
 
 ### Returns (A09, A10) and the customer side
 
 | Endpoint | Who | Purpose |
 | --- | --- | --- |
+| `POST /api/customers/me/uploads/images` | Customer | `multipart/form-data` field `file` (JPEG/PNG/WebP, max 5 MB, any size and aspect ratio, auto-oriented and stored as WebP of at most 2400 px on the long side) → `201 {mediaId, url, width, height}`; errors use key `file` |
 | `GET /api/customers/me/orders/{orderCode}/returnable-items` | Customer | `{eligible, ineligibleReason, returnDeadline, items:[{orderItemId, purchasedQuantity, returnedQuantity, remainingQuantity, unitPrice, refundPerUnit}]}` |
-| `POST /api/customers/me/returns` | Customer | `{"orderCode","reason","description","items":[{"orderItemId","quantity"}]}` → `201` return (`RTN-<n>`, status `requested`). Only `delivered` orders within 7 days of delivery (`409` otherwise); `reason` ∈ `wrong_size`, `wrong_item`, `defective`, `changed_mind`, `other`; description 10–1000 chars; quantities may not exceed what is left (rejected returns free their quantity). Refund estimate = line total × qty ÷ purchased qty (shipping not refunded) |
-| `GET /api/customers/me/returns` · `GET /api/customers/me/returns/{returnCode}` | Customer | Own returns and timeline |
-| `GET /api/admin/returns?status=&q=&from=&to=&page=` · `GET /api/admin/returns/counts` | Admin | Table (`status` comma list; `q` = return/order code, customer name/phone) and tab badges |
-| `GET /api/admin/returns/{returnCode}` | Admin | Detail with items, estimate, timeline and **`allowedActions`** |
-| `POST /api/admin/returns/{returnCode}/transitions` | Admin | `{"action":"approve\|reject\|receive\|inspect_pass\|inspect_fail\|refund","reason"?,"note"?,"refundReference"?}` |
+| `POST /api/customers/me/returns` | Customer | `{"orderCode","reason","description","items":[{"orderItemId","quantity"}],"evidenceMediaIds"?:[1,2]}` (up to 5 uploaded return-evidence `mediaId`s owned by the customer) → `201` return (`RTN-<n>`, status `requested`, detail includes `evidenceImages:[{mediaId, url}]`). Only `delivered` orders within 7 days of delivery (`409` otherwise); `reason` ∈ `wrong_size`, `wrong_item`, `defective`, `changed_mind`, `other`; description 10–1000 chars; quantities may not exceed what is left (rejected returns free their quantity). Refund estimate = line total × qty ÷ purchased qty (shipping not refunded) |
+| `GET /api/customers/me/returns` · `GET /api/customers/me/returns/{returnCode}` | Customer | Own returns and timeline (detail includes `evidenceImages`) |
+| `GET /api/admin/returns?status=&q=&from=&to=&page=` · `GET /api/admin/returns/counts` | Admin / Staff | Table (`status` comma list; `q` = return/order code, customer name/phone) and tab badges |
+| `GET /api/admin/returns/{returnCode}` | Admin / Staff | Detail with items, `evidenceImages`, estimate, timeline and **`allowedActions`** |
+| `POST /api/admin/returns/{returnCode}/transitions` | Admin / Staff | `{"action":"approve\|reject\|receive\|inspect_pass\|inspect_fail\|refund","reason"?,"note"?,"refundReference"?}` |
 
 Return flow: `requested → (approve) awaiting_return → (receive) received →
 (inspect_pass) refund_pending → (refund) refunded`; `reject` (from `requested`)
@@ -538,12 +558,12 @@ Each step notifies the customer (`type: "return_status"`).
 
 ### Demo data
 
-`mongo-init/04-seed-demo-data.js` (run after 01–03 including 02a) creates one admin and eight
+`mongo-init/04-seed-demo-data.js` (run after 01–03 including 02a) creates one admin, one staff account, and eight
 customers (one locked), 45 orders spread over the last 60 days in every status
 (stock and coupon usage consistent with them), 8 returns, 6 reviews, three suppliers with five goods receipts
 (two completed, two drafts, one cancelled; the completed ones add stock and set average costs) and a
 default address per customer. Log in with password **`Demo@12345`**: admin
-`0900000001`, customers `0900000011`–`0900000018`. The script replaces its own
+`0900000001`, staff `0900000002`, customers `0900000011`–`0900000018`. The script replaces its own
 previous data and resets every variant's stock to the base seed values, so rerun
 it only on a development database. The script refuses to run (and changes
 nothing) if one of its phone numbers already belongs to a non-demo account, so it
@@ -695,3 +715,21 @@ and adds indexes for them. Numeric primary keys are uniquely indexed but are
 not auto-incremented; the application must assign their values. These services
 are for local development only; do not expose them publicly or reuse their
 credentials in production.
+
+## Running Automated Tests
+
+The solution includes xUnit unit tests (`tests/AuthApi.UnitTests`) and end-to-end
+integration tests (`tests/AuthApi.IntegrationTests`) targeting `.NET 10`. Use
+`scripts/run-tests.ps1` to run them inside the `mcr.microsoft.com/dotnet/sdk:10.0`
+container (no local .NET 10 SDK required):
+
+```powershell
+# Run unit tests only (no MongoDB required)
+pwsh scripts/run-tests.ps1 -UnitOnly
+
+# Run unit + integration tests (auto-detects the running compose MongoDB container, or set TEST_MONGODB_URI)
+pwsh scripts/run-tests.ps1
+```
+
+Integration tests create an isolated temporary database (`themis_it_<guid>`) and
+temporary upload directory per test fixture, and clean both up on disposal.
